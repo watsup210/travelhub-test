@@ -8,8 +8,17 @@ import { today, resetTrip, planState } from "../trips/history.js";
 import { settings } from "./results.js";
 import { customPlaceForm } from "./pins.js";
 import { picks } from "./pages.js";
-import { findPlace, isChosen, resolveExact, setSelectedPlace } from "../core/search.js";
-import { showSearchError, populateSuggest, cancelLookup, searchStatus, onlinePlaces } from "./suggestions.js";
+import { roadKey, savedRoad, getRoad } from "../core/roads.js";
+import { findPlace, isOnline, isChosen, resolveExact, setSelectedPlace } from "../core/search.js";
+import {
+  suggestOnline,
+  nearbyAlternative,
+  showSearchError,
+  populateSuggest,
+  cancelLookup,
+  searchStatus,
+  onlinePlaces,
+} from "./suggestions.js";
 import { distanceKm } from "../core/routing.js";
 function chooseMode(name) {
   if (!state.allowedModes.includes(name)) state.allowedModes = [...state.allowedModes, name];
@@ -45,13 +54,18 @@ function pageSearch() {
   return (
     "<h1>Plan a journey</h1>" +
     focusControl() +
-    '<p class="hint">Road trips only. Coordinates and online results suggest listed stops within 1 km.</p><div class="pcard form-card">' +
+    '<label class="online-option"><input type="checkbox" id="useOnline" ' +
+    (state.online ? "checked" : "") +
+    ">Online suggestions and car routes</label>" +
+    '<p class="hint credits">Online search sends text to Photon. When enabled, routing sends both selected points to OSRM. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></p><div class="pcard form-card">' +
     '<button type="button" id="locate" class="pbutton ghost small">Use my location</button><div class="hint" id="gpsStatus" role="status"></div>' +
     placeField("From", "fieldA", state.a) +
+    '<div id="alternativea"></div>' +
     '<div class="swaprow">' +
     btn("Swap", "swap", "ghost small") +
     "</div>" +
     placeField("To", "fieldB", state.b) +
+    '<div id="alternativeb"></div>' +
     '<button type="button" id="browse">Where can I go?</button><p id="searchStatus" role="status" class="hint">' +
     esc(state.searchMsg || "") +
     "</p></div>" +
@@ -107,7 +121,7 @@ function readyPair() {
     state.tripDate
   );
 }
-function submitJourney() {
+async function submitJourney() {
   if (!state.time || !state.tripDate) return showSearchError("Select a date and time.");
   if (state.tripDate < today()) return showSearchError("Choose today or a future date.");
   for (const key of ["a", "b"]) {
@@ -133,7 +147,52 @@ function submitJourney() {
   if (latest && inDay(latest) <= inDay(state.time))
     return showSearchError("Latest arrival must be after departure.");
   cancelLookup();
+  const external = isOnline(state.aPlace) || isOnline(state.bPlace);
+  const points = roadKey(state.aPlace, state.bPlace);
+  let road = state.road?.points === points ? state.road : savedRoad(points);
+  let notice = "";
+  const transitOnly = ["Bus", "Coach"].includes(state.focusMode) || !state.allowedModes.includes("Ride");
+  if (external && transitOnly) return showSearchError("Enable rides or choose directory stops for transit.");
+  if (state.online && !transitOnly) {
+    const button = $("find");
+    if (!button || button.disabled) return;
+    const stamp = () =>
+      JSON.stringify([
+        state.aPlace,
+        state.bPlace,
+        state.time,
+        state.tripDate,
+        state.windowEnd,
+        state.online,
+        state.allowedModes,
+      ]);
+    const start = stamp();
+    button.disabled = true;
+    const originalLabel = button.textContent;
+    button.textContent = "Checking the car route…";
+    $("searchError").style.display = "none";
+    searchStatus("Checking the car route…");
+    const result = await getRoad(points);
+    button.textContent = originalLabel;
+    button.disabled = false;
+    if ($("find") !== button) return;
+    if (start !== stamp()) return searchStatus("Settings changed. Find routes again.");
+    searchStatus("");
+    if (result.blocked)
+      return showSearchError("No suitable road route found. Try a different pick-up or destination.");
+    if (!result.unavailable) road = result;
+    else if (!external || road)
+      notice = "Road service unavailable. Using saved distances or local estimates.";
+    else
+      return showSearchError(
+        "Road service unavailable. Retry or choose directory stops. Your selections are kept.",
+      );
+  }
+  if (external && !road)
+    return showSearchError("Enable online suggestions and car routes to check this address.");
   resetTrip();
+  state.road = road || null;
+  state.notice = notice;
   state.filter = state.focusMode || "All";
   state.focusMode = "";
   state.deadline = latest || null;
@@ -146,6 +205,14 @@ function submitJourney() {
 
 function wireSearch() {
   wire("find", submitJourney);
+  const online = $("useOnline");
+  if (online)
+    online.onchange = () => {
+      cancelLookup();
+      state.online = online.checked;
+      searchStatus("");
+      $("searchError").style.display = "none";
+    };
   let active = "fieldA";
   const refresh = () => {
     const field = document.activeElement;
@@ -174,15 +241,18 @@ function wireSearch() {
   ]) {
     const input = $(id);
     if (!input) continue;
+    nearbyAlternative(key);
     const out = $(id + "Suggest");
     input.oninput = () => {
       cancelLookup();
       state[key] = input.value;
       state[key + "Place"] = null;
+      nearbyAlternative(key);
       state.selected = state.seat = null;
       $("searchError").style.display = "none";
       searchStatus("");
       populateSuggest(id, key);
+      suggestOnline(id, key);
     };
     input.onclick = () => {
       if (!input.value.trim() || isChosen(key, input.value)) locate(refresh);
@@ -196,7 +266,9 @@ function wireSearch() {
       input.select();
       populateSuggest(id, key, true);
     };
-    input.onblur = () =>
+    input.onblur = () => {
+      cancelLookup();
+      if (state.searchMsg === "Searching OpenStreetMap…") searchStatus("");
       setTimeout(() => {
         if (
           $(id) === input &&
@@ -209,6 +281,7 @@ function wireSearch() {
           input.setAttribute("aria-expanded", "false");
         }
       }, 180);
+    };
     input.onkeydown = (e) => {
       if (e.isComposing) return;
       if (e.key === "Escape") {

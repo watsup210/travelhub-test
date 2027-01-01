@@ -6,6 +6,15 @@ TravelHub helps you compare a journey in Vietnam across **public buses, intercit
 
 Download [index.html](./index.html) and open the saved file in a modern browser. The planner works offline without an account or installation. Use **VIE** for Vietnamese or **A+** for larger text.
 
+For online address search, use Node.js 22 or newer and run the following commands in the project folder.
+
+```sh
+npm ci
+npm start
+```
+
+Open [TravelHub locally](http://127.0.0.1:3000) and enable **Online suggestions and car routes** in the planner. The local server forwards searches to Photon and driving requests to OSRM. The standalone HTML contacts those services directly, which some browsers and networks block. Both versions start in offline mode.
+
 ## Plan a journey
 
 1. Select **Plan my journey**. Enter **TP. Hồ Chí Minh** and **Đà Lạt** and select both suggestions.
@@ -27,8 +36,22 @@ Times, fares, seat maps and service choices are illustrative. Confirm actual ser
 
 Tap an empty From or To field and allow browser location, or select **Use my location** to refresh. The app suggests up to three listed stops within 10 km by straight-line distance. Select a stop to plan from or to it. Nearby stops and distances stay in memory for five minutes. Device coordinates are not saved or sent to the search provider. Denying access keeps manual search available.
 
-Search uses a road-trip directory. Known offshore and ferry-dependent destinations are excluded. Coordinates and online results suggest named stops within 1 km in a straight line. Select the stop explicitly. The demo does not verify roads or bridges in real time.
+### Places
 
-The optional **Search online** action sends the place query to [Photon](https://github.com/komoot/photon), which uses [OpenStreetMap](https://www.openstreetmap.org/copyright). Provider buttons open external sites. Trip details stay in the browser unless you copy or export them.
+The offline directory includes 777 searchable places. Pasted coordinates suggest a directory stop within 1 km. Known offshore and ferry-dependent destinations are excluded, but the directory cannot establish road access for every point.
+
+**Search online** sends one query to [Photon](https://github.com/komoot/photon). With online suggestions enabled, typing at least three characters also sends the current search text after a pause. Choose an address to keep its original coordinates. Try *Thảo Cầm Viên Sài Gòn* and select the result on *Nguyễn Bỉnh Khiêm*. Choose *Ga Sài Gòn* as the destination. The available results depend on the provider.
+
+Online addresses support direct car trips. To compare buses and coaches, select **Use nearby stop** when offered or choose directory stops yourself. Changing to a nearby stop changes the endpoint. The gap to that stop is a straight-line estimate and is excluded from the itinerary.
+
+### Driving distances
+
+With online routing enabled for rides, **Find routes** sends the two chosen coordinates to [OSRM](https://project-osrm.org/). Driving results must use roads only and connect within 250 m of both endpoints. Check these offsets before departure. Missing roads and ferry legs produce a warning. If a service is unavailable the planner keeps the selected points. Directory pairs can still use local estimates. A new online pair needs a successful road check.
+
+The app includes five directional OSRM results from 1 January 2027. They cover Ga Sài Gòn to Chợ Bến Thành in both directions, central HCMC to Bãi Sau and Bến Ninh Kiều, and Ga Biên Hòa to VGU Campus. OSRM estimates exclude live traffic. Other legs use the local network or approximate distances. Online routing does not verify public transport, driver availability, fares or schedules. [FUTA](https://futabus.vn/) supplies reference fares for the HCMC corridors to Đà Lạt and Cần Thơ. Departures are simulated.
+
+Online place search and road routing use [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The offline records for Chợ Bến Thành, Ga Sài Gòn and Bãi Sau include their OpenStreetMap way IDs. Public services may limit requests. For larger deployments, arrange appropriate hosting for search and routing.
+
+When you open **Check directions in Google Maps**, the two car-leg coordinates are passed to Google Maps, which computes its own route. Provider buttons open external sites. Recent searches and saved journeys may include selected addresses and coordinates in browser storage.
 
 The offline directory adapts Vietnamese localities from [GeoNames](https://www.geonames.org/) via [all-the-cities](https://github.com/zeke/all-the-cities) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with normalized names and added landmarks. Airport data comes from [airportsdata](https://pypi.org/project/airportsdata/20261207/). The HTML includes the airport data and Manrope font license notices.

@@ -3,7 +3,7 @@ import { state } from "../core/state.js";
 import { $, normalize, esc } from "../core/format.js";
 import {
   SEARCH_CACHE,
-  curated,
+  isOnline,
   ONLINE_ENDPOINT,
   fromPhoton,
   normalizedPlace,
@@ -12,7 +12,8 @@ import {
   recentMatches,
   isChosen,
 } from "../core/search.js";
-import { excludedNames, indexKey, PLACES, landmarks } from "../core/catalog.js";
+import { localServer } from "../core/roads.js";
+import { excludedNames, nearbyStop, indexKey, PLACES, landmarks } from "../core/catalog.js";
 import { distanceKm } from "../core/routing.js";
 import { inspectBatch } from "./discovery.js";
 let lastOnlineLookup = 0;
@@ -31,75 +32,76 @@ function showSearchError(text) {
   }
 }
 
-async function onlinePlaces(id, key) {
-  const input = $(id);
-  if (!input) return;
-  const q = input.value.trim();
-  if (excludedNames.has(indexKey(q))) return showSearchError("No matching road stop. Try a mainland town or terminal.");
-  if (q.length < 2) return showSearchError("Enter at least 2 characters to search online.");
-  let button = $("online" + id);
-  if (button) button.disabled = true;
-  const token = ++state.searchToken;
-  searchStatus("Searching Vietnam using the public Photon demo…");
-  try {
-    if (SEARCH_CACHE.has(normalize(q))) {
-      const cached = SEARCH_CACHE.get(normalize(q));
-      input.focus();
-      showMatches(id, key, [...cached, ...curated(q)].slice(0, 12));
-      searchStatus("Choose a listed road stop near the search result.");
-      return;
-    }
-    if (currentSearchController) currentSearchController.abort();
-    const ctrl = (currentSearchController = new AbortController());
-    const elapsed = Date.now() - lastOnlineLookup;
-    if (elapsed < 1200) await new Promise((resolve) => setTimeout(resolve, 1200 - elapsed));
-    if (token !== state.searchToken || $(id) !== input) return;
-    lastOnlineLookup = Date.now();
-    const url = new URL(ONLINE_ENDPOINT);
-    url.searchParams.set("q", q);
-    url.searchParams.set("limit", "12");
-    url.searchParams.set("countrycode", "VN");
-    const timeout = setTimeout(() => ctrl.abort(), 10000);
-    let response;
-    try {
-      response = await fetch(url.toString(), {
-        signal: ctrl.signal,
-        headers: { Accept: "application/json" },
-      });
-    } finally {
-      clearTimeout(timeout);
-    }
-    if (!response.ok) throw Error("Provider HTTP " + response.status);
-    const data = await response.json();
-    if (token !== state.searchToken || input !== $(id) || $(id)?.value.trim() !== q) return;
-    const results = fromPhoton(data);
-    SEARCH_CACHE.set(normalize(q), results);
-    const combined = [...results, ...curated(q)]
-      .filter((p, i, a) => a.findIndex((t) => normalize(t.name) === normalize(p.name)) === i)
-      .slice(0, 12);
-    input.focus();
-    showMatches(id, key, combined);
-    searchStatus(
-      results.length
-        ? "Choose a listed road stop near the search result."
-        : "No listed road stop nearby. Try a mainland town or terminal.",
-    );
-  } catch (e) {
-    if (token !== state.searchToken || $(id) !== input) return;
-    input.focus();
-    if (e.name === "AbortError")
-      searchStatus("Online search timed out or was cancelled. Offline destinations are still available.");
-    else
-      searchStatus(
-        "Public place server unavailable (" + e.message + "). You can still select offline destinations.",
-      );
-    populateSuggest(id, key);
-  } finally {
-    if (button) button.disabled = false;
-  }
+let debounce;
+export function suggestOnline(id, key) {
+  const q = $(id).value.trim();
+  if (!state.online || q.length < 3 || q.length > 180 || /^\d+[.]?\d*\s*,/.test(q)) return;
+  debounce = setTimeout(() => onlinePlaces(id, key, true), 700);
 }
 
+async function onlinePlaces(id, key, automatic = false) {
+  const input = $(id);
+  if (!input || (automatic && document.activeElement !== input)) return;
+  const q = input.value.trim();
+  if (excludedNames.has(indexKey(q)))
+    return showSearchError("No matching road stop. Try a mainland town or terminal.");
+  if (q.length > 180) return showSearchError("Shorten your search to 180 characters.");
+  if (q.length < 2) return showSearchError("Enter at least 2 characters to search online.");
+  if (!automatic) input.focus();
+  $("searchError").style.display = "none";
+  cancelLookup();
+  const token = state.searchToken;
+  const current = () =>
+    token === state.searchToken &&
+    $(id) === input &&
+    input.value.trim() === q &&
+    document.activeElement === input;
+  const cacheKey = q.toLowerCase();
+  searchStatus("Searching OpenStreetMap…");
+  try {
+    let results = SEARCH_CACHE.get(cacheKey);
+    if (!results) {
+      const wait = 1200 - (Date.now() - lastOnlineLookup);
+      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+      if (!current()) return;
+      const ctrl = (currentSearchController = new AbortController());
+      lastOnlineLookup = Date.now();
+      const url = localServer() ? new URL("/api/places", location.origin) : new URL(ONLINE_ENDPOINT);
+      url.search = new URLSearchParams({ q, limit: "12", countrycode: "VN" });
+      const timeout = setTimeout(() => ctrl.abort(), 14500);
+      try {
+        const response = await fetch(url, { signal: ctrl.signal, referrerPolicy: "no-referrer" });
+        if (!response.ok) throw Error("Unavailable");
+        const data = await response.json();
+        if (!current()) return;
+        results = fromPhoton(data);
+        if (SEARCH_CACHE.size >= 50) SEARCH_CACHE.delete(SEARCH_CACHE.keys().next().value);
+        SEARCH_CACHE.set(cacheKey, results);
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+    if (!current()) return;
+    if ($(id + "Suggest").querySelector(".cursor")) return searchStatus("");
+    const local = lookup(q);
+    const matches = automatic
+      ? [...local.slice(0, 2), ...results, ...local.slice(2)]
+      : [...results, ...local];
+    if (results.length) showMatches(id, key, matches.slice(0, 12));
+    else populateSuggest(id, key);
+    searchStatus(
+      results.length
+        ? "Online addresses support direct car routes. Choose a directory stop for transit."
+        : "No online match. Try a street name and city.",
+    );
+  } catch {
+    if (!current()) return;
+    searchStatus("Online search unavailable. Directory search still works.");
+    populateSuggest(id, key);
+  }
+}
 function cancelLookup() {
+  clearTimeout(debounce);
   state.searchToken++;
   if (currentSearchController) {
     currentSearchController.abort();
@@ -117,7 +119,12 @@ function showMatches(id, key, matches) {
       b = document.createElement("button");
     b.type = "button";
     b.id = id + "Result" + i;
-    const source = p.km != null ? "≈ " + Math.max(0.01, p.km).toFixed(2) + " km" : item.source === "curated" ? "Offline" : item.source;
+    const source =
+      p.km != null
+        ? "≈ " + Math.max(0.01, p.km).toFixed(2) + " km"
+        : item.source === "curated"
+          ? "Offline"
+          : item.source;
     b.innerHTML =
       "<b>" + esc(item.name) + "</b><small>" + esc(item.detail) + " · " + esc(source) + "</small>";
     b.onmousedown = (e) => e.preventDefault();
@@ -128,7 +135,12 @@ function showMatches(id, key, matches) {
       out.replaceChildren();
       input.setAttribute("aria-expanded", "false");
       input.blur();
-      searchStatus("");
+      searchStatus(
+        isOnline(item)
+          ? "Online addresses support direct car routes. Choose a directory stop for transit."
+          : "",
+      );
+      nearbyAlternative(key);
       $("searchError").style.display = "none";
       if (key === "a" && !$("fieldB").value) $("fieldB").focus({ preventScroll: true });
     };
@@ -136,6 +148,31 @@ function showMatches(id, key, matches) {
   });
   out.scrollTop = 0;
 }
+export function nearbyAlternative(key) {
+  const el = $("alternative" + key);
+  if (!el) return;
+  el.replaceChildren();
+  const place = state[key + "Place"];
+  if (!isOnline(place)) return;
+  const stop = nearbyStop(place, 3);
+  if (!stop) return;
+  const radius =
+    111 * Math.hypot(place.lat - stop.lat, (place.lon - stop.lon) * Math.cos((stop.lat * Math.PI) / 180));
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "pbutton ghost small";
+  button.textContent = "Use nearby stop" + " · " + stop.name + " (≈ " + radius.toFixed(2) + " km)";
+  button.onclick = () => {
+    cancelLookup();
+    setSelectedPlace(key, stop);
+    $("field" + key.toUpperCase()).value = stop.name;
+    el.replaceChildren();
+    $("searchError").style.display = "none";
+    searchStatus("");
+  };
+  el.append(button);
+}
+
 function populateSuggest(id, key, focused = false) {
   const input = $(id);
   if (!input) return;
@@ -151,17 +188,29 @@ function populateSuggest(id, key, focused = false) {
   let list = q
     ? [...lookup(q), ...recentMatches(q)]
     : landmarks.map((name) => PLACES.find((p) => p.name === name)).filter(Boolean);
-  if (!q && other === "a" && isChosen("a", state.a) && state.time && state.tripDate) {
+  if (
+    !q &&
+    !isOnline(state.aPlace) &&
+    other === "a" &&
+    isChosen("a", state.a) &&
+    state.time &&
+    state.tripDate
+  ) {
     const picks = [];
-    const featured = PLACES.filter((p) => landmarks.includes(p.name) && p.name !== state.a)
-      .sort((a, b) => distanceKm(state.a, a.name) - distanceKm(state.a, b.name));
+    const featured = PLACES.filter((p) => landmarks.includes(p.name) && p.name !== state.a).sort(
+      (a, b) => distanceKm(state.a, a.name) - distanceKm(state.a, b.name),
+    );
     inspectBatch(state.aPlace, featured, picks);
     if (!picks.length) {
       const nearby = PLACES.filter((p) => p.name !== state.a)
         .map((p) => [p, distanceKm(state.a, p.name)])
         .sort((a, b) => a[1] - b[1])
         .slice(0, 6);
-      inspectBatch(state.aPlace, nearby.map((x) => x[0]), picks);
+      inspectBatch(
+        state.aPlace,
+        nearby.map((x) => x[0]),
+        picks,
+      );
     }
     list = picks.map((x) => x.point).slice(0, landmarks.length);
   }

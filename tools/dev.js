@@ -1,3 +1,4 @@
+import { lookup } from "./lookup.js";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
@@ -12,6 +13,7 @@ const types = {
 export function serve(port = 0) {
   const server = createServer(async (req, res) => {
     const file = req.url.split("?")[0];
+    if (/^\/api\/(places|road)\?/.test(req.url)) return lookup(req, res);
     if (file === "/") {
       res.writeHead(302, { Location: "/src/index.html" });
       res.end();

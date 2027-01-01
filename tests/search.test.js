@@ -23,11 +23,25 @@ test("blank and invalid coordinates do not silently select a place", () => {
   assert.equal(lookup("10.948, 106.823")[0].name, "Ga Biên Hòa");
 });
 test("road searches exclude islands, water attractions and offshore pins", () => {
-  for (const name of ["cat ba", "PQC", "Cô Tô", "Côn Đảo", "Phú Quốc", "Lý Sơn", "Vịnh Hạ Long", "Chợ nổi Cái Răng", "10.21716, 103.95929"]) {
+  for (const name of [
+    "cat ba",
+    "PQC",
+    "Cô Tô",
+    "Côn Đảo",
+    "Phú Quốc",
+    "Lý Sơn",
+    "Vịnh Hạ Long",
+    "Chợ nổi Cái Răng",
+    "10.21716, 103.95929",
+  ]) {
     assert.deepEqual(lookup(name), [], name);
     assert.ok(!resolveExact(name));
   }
-  const feature = (lon, lat) => ({ geometry: { coordinates: [lon, lat] }, properties: { name: "Place" } });
-  assert.deepEqual(fromPhoton({features: [feature(103.95929, 10.21716)]}), []);
-  assert.equal(fromPhoton({features: [feature(106.823, 10.948)]})[0].name, "Ga Biên Hòa");
+  const feature = (lon, lat) => ({
+    geometry: { coordinates: [lon, lat] },
+    properties: { name: "Place", countrycode: "VN", osm_id: 21, osm_type: "N" },
+  });
+  assert.deepEqual(fromPhoton({ features: [feature(103.95929, 10.21716)] }), []);
+  const [result] = fromPhoton({ features: [feature(106.823, 10.948)] });
+  assert.deepEqual([result.name, result.lat, result.lon], ["Place", 10.948, 106.823]);
 });

@@ -2,7 +2,7 @@ import { state } from "../core/state.js";
 import { routeCache, distanceKm } from "../core/routing.js";
 import { allRoutes } from "../core/planner.js";
 import { $, inDay, esc, dur, money } from "../core/format.js";
-import { isChosen, resolveExact, setSelectedPlace } from "../core/search.js";
+import { isOnline, isChosen, resolveExact, setSelectedPlace } from "../core/search.js";
 import { populateSuggest, showSearchError, cancelLookup } from "./suggestions.js";
 import { today } from "../trips/history.js";
 import { PLACES, indexKey, searchWords, nicknames } from "../core/catalog.js";
@@ -52,6 +52,8 @@ function showReachable() {
   const dialog = $("reachable");
   if (!dialog || dialog.open) return;
   const origin = isChosen("a", state.a) ? state.aPlace : resolveExact(state.a);
+  if (isOnline(origin))
+    return showSearchError("Select a directory stop to browse bus and coach connections.");
   if (!origin) {
     const field = $("fieldA");
     if (field) {
@@ -132,7 +134,7 @@ function showReachable() {
         " · " +
         money(x[kind].fare) +
         "</small>";
-      btn.onclick = () => {
+      btn.onclick = async () => {
         dialog.close();
         if (state.page !== "search") go("search");
         for (const [key, item] of [
@@ -143,7 +145,7 @@ function showReachable() {
           $(key === "a" ? "fieldA" : "fieldB").value = item.name;
         }
         state.focusMode = "";
-        submitJourney();
+        await submitJourney();
         if (state.page === "results" && kind !== "All") {
           state.filter = kind === "bus" ? "Bus" : kind === "ride" ? "Ride" : "Coach";
           renderPage();

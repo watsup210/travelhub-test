@@ -194,7 +194,7 @@ function wirePage() {
     go("search");
   });
   wire("swap", () => {
-    state.searchToken++;
+    cancelLookup();
     state.selected = state.seat = null;
     state.step = 0;
     state.slot = "";

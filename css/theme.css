@@ -706,3 +706,32 @@ dialog :is(button, a, select):focus-visible {
 #view button {
   touch-action: manipulation;
 }
+
+#view .online-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 15px;
+  cursor: pointer;
+  font-weight: 700;
+}
+#useOnline {
+  width: 19px;
+  height: 19px;
+  accent-color: #195bcd;
+}
+#view .road-note {
+  font-size: 13px;
+  color: #405975;
+  margin-top: 5px;
+}
+#view [id^="alternative"] button {
+  white-space: normal;
+  height: auto;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#view .hint, #view .suggest button, #view .leg p {
+  overflow-wrap: anywhere;
+}

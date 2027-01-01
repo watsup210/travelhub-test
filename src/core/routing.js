@@ -1,4 +1,5 @@
-import { findPlace } from "./search.js";
+import { roadKey, savedRoad } from "./roads.js";
+import { findPlace, isOnline } from "./search.js";
 import { edges, hubs } from "./network.js";
 import { directory, indexKey, canon } from "./catalog.js";
 import { estimatedGrabFare } from "./pricing.js";
@@ -57,14 +58,46 @@ function connections(a, b) {
 
 const routeCache = {};
 function paths() {
+  let external = false;
   for (const key of ["a", "b"]) {
     const point = directory.get(indexKey(state[key] || ""));
     const selected = state[key + "Place"];
+    if (isOnline(selected) && selected.name === state[key]) {
+      external = true;
+      continue;
+    }
     if (!point || point.name !== state[key]) return [];
-    if (selected?.name === point.name && (point.lat !== selected.lat || point.lon !== selected.lon)) return [];
+    if (selected?.name === point.name && (point.lat !== selected.lat || point.lon !== selected.lon))
+      return [];
   }
-  const id = JSON.stringify([state.a, state.b, position(state.a), position(state.b), state.allowedModes]);
-  if (routeCache.graph?.id !== id) routeCache.graph = { id, value: makePaths() };
+  const points = roadKey(findPlace(state.a), findPlace(state.b));
+  const road = state.road?.points === points ? state.road : savedRoad(points);
+  if (external && !road) return [];
+  const id = JSON.stringify([state.a, state.b, points, state.allowedModes, road]);
+  if (routeCache.graph?.id !== id) {
+    let value = external ? [] : makePaths();
+    if (road && road.km > 0 && road.min > 0 && road.source === "OSRM") {
+      // A car profile cannot validate a motorbike route, bus service or walking link.
+      value = value.filter((path) => !(path.length === 1 && path[0].name === "Car"));
+      value.push([
+        {
+          from: state.a,
+          to: state.b,
+          name: "Car",
+          mode: "Ride",
+          key: "road-" + points,
+          km: road.km,
+          min: road.min,
+          cost: estimatedGrabFare("car", road.km, road.min),
+          times: null,
+          walk: 0,
+          estimated: true,
+          road,
+        },
+      ]);
+    }
+    routeCache.graph = { id, value };
+  }
   return routeCache.graph.value;
 }
 function makePaths() {
@@ -89,14 +122,16 @@ function makePaths() {
         visit(e.to, [...path, e], [...seen, e.to]);
   }
   visit(canon(state.a), [], [canon(state.a)]);
-  const allowed = out.filter((p) => p.every((e) => e.mode === "Walk" || state.allowedModes.includes(e.mode)));
+  // Discard invalid walk/ride chains before they can shorten the detour limit.
+  const feasible = out.filter(
+    (p) => !(p.length > 1 && p.some((e) => e.mode === "Walk") && !p.some((e) => e.times)),
+  );
+  const allowed = feasible.filter((p) =>
+    p.every((e) => e.mode === "Walk" || state.allowedModes.includes(e.mode)),
+  );
   const distance = (p) => p.reduce((n, e) => n + e.km, 0),
     shortest = Math.min(...allowed.map(distance));
-  return out.filter(
-    (p) =>
-      distance(p) <= shortest * 1.35 &&
-      !(p.length > 1 && p.some((e) => e.mode === "Walk") && !p.some((e) => e.times)),
-  );
+  return feasible.filter((p) => p.length === 1 || distance(p) <= shortest * 1.35);
 }
 function prepare(e, i) {
   if (e.mode === "Walk") return 0;

@@ -57,6 +57,7 @@ function addPlace(name, lat, lon, detail, aliases = "") {
 }
 
 for (const p of PLACES) {
+  if (p.detail === "Vietnam · locality") p.source = "GeoNames";
   p.keys = [p.name, p.detail, p.aliases].map((x) => indexKey(x || ""));
 }
 function pin(q) {

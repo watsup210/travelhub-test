@@ -132,6 +132,9 @@ function pageResults(compare = false) {
         (r.transfers === 1 ? " transfer · " : " transfers · ") +
         r.walk +
         " m walking</small>" +
+        (r.legs[0].road ? '<div class="road-note">' + r.km.toFixed(1) +
+          ' km · OSRM · ' + esc(r.legs[0].road.date) + ' · No live traffic</div>' :
+          '<div class="road-note">' + r.km.toFixed(1) + ' km · Local estimates</div>') +
         (state.people > 1 ? "<div>≈ " + money(r.cost / state.people) + " / person</div>" : "") +
         personalScores(r) +
         delta +

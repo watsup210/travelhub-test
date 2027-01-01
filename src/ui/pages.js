@@ -1,3 +1,4 @@
+import { findPlace, isOnline } from "../core/search.js";
 import { roadStops, landmarks } from "../core/catalog.js";
 import { state, browserSaved } from "../core/state.js";
 import { progressBanner, sameTrip, stored, archive } from "../trips/history.js";
@@ -5,7 +6,6 @@ import { cityArt, vehicleArt, modeIcon, btn } from "./common.js";
 import { navIcon, empty, timeline, tripBreakdown } from "./results.js";
 import { favoriteLines } from "../trips/bus.js";
 import { esc, clockDay, money, dur } from "../core/format.js";
-import { findPlace } from "../core/search.js";
 import { service, legProvider, vehicleChoice } from "./providers.js";
 import { busReference, sourceLink } from "./sources.js";
 import { activeRoute } from "./navigation.js";
@@ -27,7 +27,9 @@ const picks = () =>
     )
     .join("");
 function pageHome() {
-  const recent = state.history.filter((r) => roadStops.has(r.a) && roadStops.has(r.b));
+  const recent = state.history.filter(
+    (r) => (roadStops.has(r.a) || isOnline(r.aPlace)) && (roadStops.has(r.b) || isOnline(r.bPlace)),
+  );
   return (
     progressBanner() +
     '<div class="home-intro">' +
@@ -100,6 +102,24 @@ const summary = () =>
   esc(state.time) +
   (state.timeMode === "depart" && state.deadline ? " · Arrive by " + esc(state.deadline) : "") +
   "</p>";
+function directions(leg) {
+  if (leg.name !== "Car") return "";
+  const a = findPlace(leg.from),
+    b = findPlace(leg.to);
+  if (!a || !b) return "";
+  const query = new URLSearchParams({
+    api: "1",
+    origin: a.lat + "," + a.lon,
+    destination: b.lat + "," + b.lon,
+    travelmode: "driving",
+    avoid: "ferries",
+  });
+  return (
+    '<p class="hint credits"><a class="directions" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?' +
+    esc(query) +
+    '">Check directions in Google Maps ↗</a></p>'
+  );
+}
 function legText(e, i, r) {
   const gap = e.start - (i ? r.legs[i - 1].end : r.start);
   return (
@@ -122,6 +142,17 @@ function legText(e, i, r) {
     money(e.cost) +
     (e.walk && e.mode !== "Walk" ? " · " + e.walk + " m walking" : "") +
     "</small>" +
+    (e.road
+      ? '<aside class="service-facts"><b>OSRM · ' +
+        esc(e.road.date) +
+        "</b><p>Road access offsets · " +
+        e.road.offsets.map((x) => esc(x) + " m").join(" / ") +
+        "</p><small>Driving time excludes traffic. Check pick-up and drop-off points.</small></aside>"
+      : "") +
+    (e.name === "FUTA"
+      ? '<p class="hint credits"><a href="https://futabus.vn/" target="_blank" rel="noopener noreferrer">FUTA ↗</a> · Reference fare · Simulated departure</p>'
+      : "") +
+    directions(e) +
     busReference(e) +
     legProvider(e, i, r) +
     vehicleChoice(r, i) +
@@ -251,8 +282,8 @@ function pagePrefs() {
     '</p></div><div class="alert">Ratings stay on this device and affect ranking. GPS tracking is off.</div>' +
     fieldLogUI() +
     '<details class="more"><summary>About TravelHub</summary>' +
-    '<p class="hint credits">Place data from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> via all-the-cities (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>), adapted for offline search. Coordinates and fares are approximate.</p>' +
-    '</details>'
+    '<p class="hint credits">Place data from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> via all-the-cities (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>), adapted for offline search. Road distances from OSRM and addresses from Photon use <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>. Coordinates and fares are approximate.</p>' +
+    "</details>"
   );
 }
 

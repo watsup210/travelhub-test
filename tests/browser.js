@@ -51,8 +51,8 @@ async function exercise(url, width = 390) {
     await click("[data-sort=Cheapest]");
     await click(".choice");
   }
-  await plan("", "ga bien hoa", "vgu", "08:30", 1, "10:00");
-  assert.match(await text(), /Earliest estimated arrival: 10:01. Late by 1 min/);
+  await plan("", "ga bien hoa", "vgu", "08:30", 1, "09:10");
+  assert.match(await text(), /Earliest estimated arrival: 09:11. Late by 1 min/);
   assert.equal(await page.locator(".choice").count(), 0);
   await click(".langbtn");
   await page.getByText(/trễ 1 phút/).waitFor();
@@ -93,7 +93,7 @@ async function exercise(url, width = 390) {
   assert.equal(await page.locator("[data-pick-seat]:enabled[aria-pressed=true]").count(), 2);
   await click("#confirmDemo");
   await click("#bookingDone");
-  await page.locator("#bookingDialog").waitFor({state:"detached"});
+  await page.locator("#bookingDialog").waitFor({ state: "detached" });
   await click("#startTrip");
   await click("#boarded");
   await click("#nextStep");
@@ -114,7 +114,7 @@ async function exercise(url, width = 390) {
   await click("#applyQuote");
   await click("#confirmDemo");
   await click("#bookingDone");
-  await page.locator("#bookingDialog").waitFor({state:"detached"});
+  await page.locator("#bookingDialog").waitFor({ state: "detached" });
   assert.match(await text(), /157,000/);
   await page.setViewportSize({ width: 320, height: 700 });
   await click("#abtn");
@@ -148,7 +148,7 @@ async function testLocation() {
   assert.doesNotMatch(await page.innerText("#fieldBSuggest"), /Chợ Bến Thành/);
   assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes("10.772123"));
   await page.close();
-  page = await browser.newPage({permissions: []});
+  page = await browser.newPage({ permissions: [] });
   page.setDefaultTimeout(5000);
   await page.goto(origin);
   await page.reload();
@@ -160,7 +160,99 @@ async function testLocation() {
   await page.close();
   console.log("Location, exclusion, denied permission and manual fallback passed");
 }
+async function testOnline(url) {
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  page.setDefaultTimeout(6000);
+  page.on("pageerror", (e) => failures.push(e.message));
+  let requests = 0,
+    mode = "blocked";
+  const direct = url.startsWith("file:");
+  await page.route(direct ? "https://photon.komoot.io/**" : "**/api/places?*", (route) => {
+    requests++;
+    const params = new URL(route.request().url()).searchParams;
+    assert.equal(params.get("countrycode"), "VN");
+    if (params.get("q") === "No service") return route.abort();
+    return route.fulfill({
+      json: {
+        features: [
+          {
+            properties: {
+              countrycode: "VN",
+              name: "Address test",
+              osm_id: 42,
+              osm_type: "N",
+              street: "Test street",
+              housenumber: "17",
+            },
+            geometry: { coordinates: [106.698111, 10.7725] },
+          },
+        ],
+      },
+    });
+  });
+  await page.route(direct ? "https://router.project-osrm.org/**" : "**/api/road?*", async (route) => {
+    assert.match(decodeURIComponent(route.request().url()), /106.698111,10.7725;106.6771769,10.7824171/);
+    if (mode === "error") return route.abort();
+    if (mode === "blocked") return route.fulfill({ status: 400, json: { code: "NoRoute" } });
+    if (mode === "slow") await new Promise((resolve) => setTimeout(resolve, 500));
+    return route.fulfill({
+      json: {
+        code: "Ok",
+        waypoints: [{ distance: 2 }, { distance: 7 }],
+        routes: [{ distance: 3456, duration: 602, legs: [{ steps: [{ mode: "driving" }] }] }],
+      },
+    });
+  });
+  try {
+    await page.goto(url);
+    await page.click("#homePlan");
+    await page.fill("#fieldB", "ga sai gon");
+    await page.press("#fieldB", "Enter");
+    assert.equal(requests, 0);
+    await page.check("#useOnline");
+    await page.fill("#fieldA", "No service");
+    await page.waitForSelector("#searchStatus:text('unavailable')");
+    await page.fill("#fieldA", "Address test");
+    await page.click("#fieldASuggest button:has-text('Photon')");
+    assert.match(await page.inputValue("#fieldA"), /17 Test street/);
+    await page.waitForSelector("#alternativea button");
+    await page.click("#find");
+    await page.waitForSelector("#searchError:text('No suitable road')");
+    assert.match(await page.inputValue("#fieldA"), /17 Test street/);
+    mode = "error";
+    await page.click("#find");
+    await page.waitForSelector("#searchError:text('unavailable')");
+    mode = "slow";
+    await page.click("#find");
+    await page.fill("#time", "10:30");
+    await page.waitForSelector("#searchStatus:text('Settings changed')");
+    await page.click("#find");
+    await page.waitForSelector(".choice:has-text('OSRM')");
+    assert.equal(await page.locator(".choice").count(), 1);
+    await page.click(".choice");
+    const link = new URL(await page.locator(".directions").getAttribute("href"));
+    assert.equal(link.searchParams.get("origin"), "10.7725,106.698111");
+    assert.equal(link.searchParams.get("destination"), "10.7824171,106.6771769");
+    assert.equal(link.searchParams.get("avoid"), "ferries");
+    await page.click("#saveTrip");
+    await page.reload();
+    await page.click("[data-nav=saved]");
+    await page.click("[data-open='0']");
+    assert.match(await page.innerText("#view"), /Road access offsets/);
+    await page.click("#startTrip");
+    await page.reload();
+    await page.click("#resumeTrip");
+    await page.click("#nextStep");
+    assert.match(await page.innerText("#view"), /Arrived/);
+    assert.equal(requests, 2);
+    console.log("Online addresses, network failure, stale request and saved route passed:", url);
+  } finally {
+    await page.close();
+  }
+}
 try {
+  await testOnline(origin);
+  await testOnline(pathToFileURL("index.html").href);
   await testLocation();
   await exercise(pathToFileURL("index.html").href);
   await exercise(origin);

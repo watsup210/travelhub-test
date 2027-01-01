@@ -3,7 +3,7 @@ import { state, changeDate, persist } from "../core/state.js";
 import { activeRoute, go, wire, renderPage } from "../ui/navigation.js";
 import { toast } from "../ui/common.js";
 import { esc, $, inDay, clock, money, dur } from "../core/format.js";
-import { pin, PLACES } from "../core/catalog.js";
+import { roadStops, pin } from "../core/catalog.js";
 import { selectedSeat } from "./coach.js";
 import { service, reviewOperator, eligible } from "../ui/providers.js";
 import { bookedLeg } from "./receipts.js";
@@ -44,6 +44,7 @@ function planState() {
     deadline,
   } = state;
   return {
+    road: state.road,
     buses: { ...state.buses },
     quotes: { ...state.quotes },
     rideDefault: state.rideDefault,
@@ -71,6 +72,7 @@ function resetTrip() {
   state.quotes = {};
   prefix = run = null;
   Object.assign(state, {
+    road: null,
     filter: "All",
     review: 0,
     step: 0,
@@ -199,12 +201,13 @@ function nextLeg() {
 function reopenRecent(r) {
   resetTrip();
   Object.assign(state, {
+    road: r.road || null,
     rideDefault: r.rideDefault || "Grab",
     brands: { ...r.brands },
     a: r.a,
     b: r.b,
-    aPlace: r.aPlace || pin(r.a) || PLACES.find((p) => p.name === r.a) || null,
-    bPlace: r.bPlace || pin(r.b) || PLACES.find((p) => p.name === r.b) || null,
+    aPlace: roadStops.get(r.a) || r.aPlace || pin(r.a) || null,
+    bPlace: roadStops.get(r.b) || r.bPlace || pin(r.b) || null,
     timeMode: r.mode || "depart",
     deadline: r.deadline || null,
     dayOffset: r.dayOffset || 0,
@@ -223,6 +226,7 @@ function reopenSaved(r) {
   state.buses = { ...r.buses };
   state.quotes = { ...r.quotes };
   Object.assign(state, {
+    road: r.road || null,
     rideDefault: r.rideDefault || "Grab",
     brands: { ...r.brands },
     a: r.a,
@@ -232,8 +236,8 @@ function reopenSaved(r) {
     selected: r.route,
     tripDate: r.tripDate || today(),
     allowedModes: r.allowedModes || ["Ride", "Bus", "Coach"],
-    aPlace: r.aPlace || PLACES.find((p) => p.name === r.a) || null,
-    bPlace: r.bPlace || PLACES.find((p) => p.name === r.b) || null,
+    aPlace: roadStops.get(r.a) || r.aPlace || null,
+    bPlace: roadStops.get(r.b) || r.bPlace || null,
     people: r.people || 1,
     safe: r.safe,
     slot: r.slot || "",
@@ -348,8 +352,8 @@ function historyEvents(root) {
           rideDefault: x.rideDefault || "Grab",
           a: x.a,
           b: x.b,
-          aPlace: x.aPlace || findPlace(x.a),
-          bPlace: x.bPlace || findPlace(x.b),
+          aPlace: roadStops.get(x.a) || x.aPlace || findPlace(x.a),
+          bPlace: roadStops.get(x.b) || x.bPlace || findPlace(x.b),
           people: x.people,
           safe: x.safe,
           maxWalk: x.maxWalk,

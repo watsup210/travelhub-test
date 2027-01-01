@@ -1,5 +1,14 @@
 import { state } from "./state.js";
-import { excludedNames, nearbyStop, roadStops, pin, PLACES, searchWords, indexKey, nicknames } from "./catalog.js";
+import {
+  excludedNames,
+  nearbyStop,
+  roadStops,
+  pin,
+  PLACES,
+  searchWords,
+  indexKey,
+  nicknames,
+} from "./catalog.js";
 import { normalize } from "./format.js";
 import { read, write } from "./storage.js";
 const SEARCH_CACHE = new Map();
@@ -33,49 +42,94 @@ function setSelectedPlace(key, p) {
 }
 function isChosen(key, value) {
   const p = state[key + "Place"];
-  return !!(p && PLACES.some((t) => t.name === p.name && t.lat === p.lat && t.lon === p.lon) && normalize(p.name) === normalize(value));
+  return !!(
+    p &&
+    (isOnline(p) || PLACES.some((t) => t.name === p.name && t.lat === p.lat && t.lon === p.lon)) &&
+    normalize(p.name) === normalize(value)
+  );
 }
 
-function normalizeResults(data) {
-  return (Array.isArray(data?.places) ? data.places : [])
-    .filter((p) => p && p.name && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lon)))
-    .map(normalizedPlace);
-}
 const ONLINE_ENDPOINT = "https://photon.komoot.io/api/";
 const HISTORY_LOCATIONS_KEY = "th5-location-history";
 let placeRecents = read(HISTORY_LOCATIONS_KEY, []);
 
-function fromPhoton(d) {
-  return (Array.isArray(d?.features) ? d.features : [])
-    .map((f) => {
-      const p = f.properties || {};
-      const xy = f.geometry?.coordinates || [];
-      return normalizedPlace({
-        id: "osm-" + (p.osm_id || p.name || Math.random()),
-        name:
-          [p.housenumber, p.street, p.name === p.street ? "" : p.name, p.city].filter(Boolean).join(", ") ||
-          p.city ||
-          "Unnamed place",
-        detail: [p.district, p.state, p.country].filter(Boolean).join(" · ") || "Vietnam",
+function mainland(lat, lon) {
+  return (
+    Number.isFinite(lat) &&
+    Number.isFinite(lon) &&
+    lat >= 8 &&
+    lat <= 23.5 &&
+    lon >= 102 &&
+    lon <= 110 &&
+    !(lon < 104.12 && lat < 10.5) &&
+    !(lat < 8.85 && lon > 106.35 && lon < 106.85)
+  );
+}
+export function isOnline(p) {
+  return (
+    p?.source === "Photon / OpenStreetMap" &&
+    /^osm-[NWR]\d+$/.test(p.id) &&
+    mainland(p.lat, p.lon) &&
+    !!p.name &&
+    !roadStops.has(p.name) &&
+    !/[<>&]/.test(p.name)
+  );
+}
+
+function fromPhoton(data) {
+  const results = [];
+  for (const f of Array.isArray(data?.features) ? data.features : []) {
+    const p = f?.properties;
+    if (
+      p?.countrycode !== "VN" ||
+      !Array.isArray(f.geometry?.coordinates) ||
+      !["N", "W", "R"].includes(p.osm_type) ||
+      !Number.isSafeInteger(p.osm_id) ||
+      ["waterway", "boundary"].includes(p.osm_key) ||
+      /^(water|river|lake|bay|sea|island|islet|ferry|ferry_terminal|ocean|reservoir|reef)$/.test(p.osm_value)
+    )
+      continue;
+    const [lon, lat] = f.geometry.coordinates;
+    const fields = [
+      p.name,
+      p.street,
+      p.housenumber,
+      p.district,
+      p.city,
+      p.state,
+      p.county,
+      p.locality,
+    ].filter(Boolean);
+    if (
+      !mainland(lat, lon) ||
+      fields.some(
+        (x) => typeof x !== "string" || x.length > 150 || /[<>&|]/.test(x) || excludedNames.has(indexKey(x)),
+      )
+    )
+      continue;
+    const street = [p.housenumber, p.street].filter(Boolean).join(" ");
+    const label = [p.name !== p.street ? p.name : "", street].filter(Boolean).join(", ");
+    if (!label) continue;
+    const area = [...new Set([p.district, p.city, p.state].filter((x) => x && x !== label))];
+    let name = [label, area.at(-1)].filter(Boolean).join(", ");
+    if (roadStops.has(name)) name += " · OSM";
+    const id = "osm-" + p.osm_type + p.osm_id;
+    if (results.some((x) => x.id === id)) continue;
+    if (results.some((x) => x.name === name)) name += " · " + (p.district || id);
+    if (results.some((x) => x.name === name)) continue;
+    results.push(
+      normalizedPlace({
+        id,
+        name,
+        lat,
+        lon,
+        detail: area.join(" · ") || "Vietnam",
         group: "Online result",
         source: "Photon / OpenStreetMap",
-        lat: Number(xy[1]),
-        lon: Number(xy[0]),
-      });
-    })
-    .filter(
-      (p) =>
-        p.name &&
-        !/[<>&]/.test(p.name) &&
-        Number.isFinite(p.lat) &&
-        Number.isFinite(p.lon) &&
-        p.lat >= 8 &&
-        p.lat <= 23.5 &&
-        p.lon >= 102 &&
-        p.lon <= 110,
-    )
-    .map((p) => nearbyStop(p))
-    .filter((p, i, list) => p && list.indexOf(p) === i);
+      }),
+    );
+  }
+  return results;
 }
 function rememberPlace(p) {
   const x = normalizedPlace(p);
@@ -89,34 +143,11 @@ function recentMatches(q) {
   if (excludedNames.has(indexKey(q))) return [];
   const s = normalize(q);
   return placeRecents
-    .map((p) => roadStops.get(p.name)).filter(Boolean)
+    .map((p) => (isOnline(p) ? p : roadStops.get(p.name)))
+    .filter(Boolean)
     .filter((p) => p.name && (!s || normalize(p.name + " " + p.detail).includes(s)))
     .slice(0, 4);
 }
-function curated(q) {
-  const v = normalize(q);
-  if (!v || excludedNames.has(indexKey(v))) return [];
-  return PLACES.map((p) => ({
-    p,
-    rank:
-      normalize(p.name) === v
-        ? 0
-        : normalize(p.name).startsWith(v)
-          ? 1
-          : normalize(p.aliases || "")
-                .split(" ")
-                .includes(v)
-            ? 2
-            : normalize(p.name + " " + p.detail + " " + (p.aliases || "")).includes(v)
-              ? 3
-              : 9,
-  }))
-    .filter((x) => x.rank < 9)
-    .sort((a, b) => a.rank - b.rank || a.p.name.localeCompare(b.p.name, "vi"))
-    .slice(0, 9)
-    .map((x) => x.p);
-}
-
 function nearName(x, y) {
   if (x.length < 6 || Math.abs(x.length - y.length) > 1) return false;
   let i = 0;
@@ -168,7 +199,10 @@ function lookup(q) {
 }
 function resolveExact(v) {
   const label = nicknames.get(indexKey(searchWords(v)));
-  return (pin(v) && nearbyStop(pin(v), 0.001)) || lookup(v).find((p) => indexKey(p.name) === indexKey(searchWords(v)) || p.name === label);
+  return (
+    (pin(v) && nearbyStop(pin(v), 0.001)) ||
+    lookup(v).find((p) => indexKey(p.name) === indexKey(searchWords(v)) || p.name === label)
+  );
 }
 
 function forgetRecent(name) {
@@ -177,7 +211,6 @@ function forgetRecent(name) {
 }
 export {
   SEARCH_CACHE,
-  curated,
   ONLINE_ENDPOINT,
   fromPhoton,
   normalizedPlace,

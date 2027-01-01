@@ -31,7 +31,8 @@ const state = {
   arrivalSearch: "",
   aPlace: null,
   bPlace: null,
-  searchBusy: false,
+  online: false,
+  road: null,
   searchMsg: "",
   searchToken: 0,
 };

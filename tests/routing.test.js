@@ -19,7 +19,7 @@ test("changing priority reorders options without dropping feasible paths", () =>
   assert.deepEqual([cheapest[0].cost, cheapest[0].duration, cheapest[0].walk], [28000, 146, 900]);
   state.sort = "Fastest";
   assert.equal(allRoutes().length, 45);
-  assert.deepEqual([allRoutes()[0].cost, allRoutes()[0].duration], [186000, 91]);
+  assert.deepEqual([allRoutes()[0].cost, allRoutes()[0].duration], [378000, 41]);
 });
 test("walking cap restricts eligible paths", () => {
   state.maxWalk = 300;
@@ -29,8 +29,9 @@ test("walking cap restricts eligible paths", () => {
 test("a deadline admits an exact arrival and rejects one minute late", () => {
   for (const [deadline, count] of [
     ["10:30", 2],
-    ["10:01", 1],
-    ["10:00", 0],
+    ["10:01", 2],
+    ["09:11", 1],
+    ["09:10", 0],
   ]) {
     state.deadline = deadline;
     assert.equal(allRoutes().length, count);
@@ -57,10 +58,10 @@ test("two travellers share their last car after the coach", () => {
 
 test("explain a missed deadline without adding a late trip to results", () => {
   const options = allRoutes();
-  state.deadline = "10:00";
-  assert.deepEqual(earliestLateArrival(options, state), { end: 601, late: 1 });
+  state.deadline = "09:10";
+  assert.deepEqual(earliestLateArrival(options, state), { end: 551, late: 1 });
   assert.equal(allRoutes().length, 0);
-  state.deadline = "10:01";
+  state.deadline = "09:11";
   assert.equal(earliestLateArrival(options, state), null);
 });
 

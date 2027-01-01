@@ -7,9 +7,9 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME || un
 const server = await serve();
 const origin = "http://127.0.0.1:" + server.address().port;
 const failures = [];
-async function exercise(url) {
+async function exercise(url, width = 390) {
   const page = await browser.newPage({
-    viewport: { width: 390, height: 844 },
+    viewport: { width, height: 844 },
     timezoneId: "Asia/Ho_Chi_Minh",
   });
   page.setDefaultTimeout(6500);
@@ -86,6 +86,7 @@ async function exercise(url) {
   assert.equal(await page.locator("[data-pick-seat]:enabled[aria-pressed=true]").count(), 2);
   await click("#confirmDemo");
   await click("#bookingDone");
+  await page.locator("#bookingDialog").waitFor({state:"detached"});
   await click("#startTrip");
   await click("#boarded");
   await click("#nextStep");
@@ -106,6 +107,7 @@ async function exercise(url) {
   await click("#applyQuote");
   await click("#confirmDemo");
   await click("#bookingDone");
+  await page.locator("#bookingDialog").waitFor({state:"detached"});
   assert.match(await text(), /157,000/);
   await page.setViewportSize({ width: 320, height: 700 });
   await click("#abtn");
@@ -118,11 +120,13 @@ async function exercise(url) {
   );
   assert.deepEqual(failures, []);
   await page.close();
-  console.log("Passed mobile workflow:", url);
+  console.log("Passed workflow at " + width + "px:", url);
 }
 try {
   await exercise(pathToFileURL("index.html").href);
   await exercise(origin);
+  await exercise(pathToFileURL("index.html").href, 1366);
+  await exercise(origin, 1366);
 } finally {
   server.close();
   await browser.close();

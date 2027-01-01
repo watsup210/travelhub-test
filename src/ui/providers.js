@@ -75,7 +75,7 @@ function providerTools(rows) {
     )
     .join("");
   return (
-    '<details id="providers" class="more"><summary>Providers · Demo</summary>' +
+    '<details id="providers" class="more"><summary>Transport providers</summary>' +
     (rides
       ? "<b>Ride preference</b>" +
         brandButtons(state.rideDefault || "Grab", -1) +

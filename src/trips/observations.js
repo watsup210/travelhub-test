@@ -10,8 +10,8 @@ let waitLog = read(fieldKey, []).filter((o) => Number.isFinite(o.observed) && Nu
 function fieldLogUI() {
   const mean = waitLog.reduce((n, x) => n + Math.abs(x.model - x.observed), 0) / (waitLog.length || 1);
   return (
-    '<details class="more" id="fieldLog"><summary>Bus 20 · Wait study</summary>' +
-    '<p class="hint">Record an actual wait measured at a terminal. The comparison uses the demo departure grid. Keep test values separate.</p>' +
+    '<details class="more" id="fieldLog"><summary>Bus 20 · My waiting times</summary>' +
+    '<p class="hint">Compare your wait at the terminal with the estimated timetable.</p>' +
     '<label>Terminal<select class="pinput" id="obsFrom"><option value="A">' +
     SAIGON_TERMINAL +
     '</option><option value="B">' +

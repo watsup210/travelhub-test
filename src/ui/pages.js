@@ -11,7 +11,6 @@ import {
 } from "../core/state.js";
 import { progressBanner, sameTrip, stored, archive } from "../trips/history.js";
 import { cityArt, vehicleArt, modeIcon, btn } from "./common.js";
-import { PLACES } from "../core/catalog.js";
 import { navIcon, empty, timeline, tripBreakdown } from "./results.js";
 import { favoriteLines } from "../trips/bus.js";
 import { esc, clockDay, money, dur } from "../core/format.js";
@@ -48,8 +47,7 @@ function pageHome() {
     '<div class="home-intro">' +
     cityArt("city") +
     "<h1>Where to?</h1><p>" +
-    PLACES.length +
-    " offline places in Vietnam</p>" +
+    "Compare routes, fares and travel times</p>" +
     '<button id="homePlan">' +
     navIcon("search") +
     "<span>Plan my journey</span><span>→</span></button></div>" +
@@ -98,8 +96,7 @@ function pageHome() {
               "</small></span><span>›</span></button>",
           )
           .join("") +
-        "</div>") +
-    '<p class="hint credits">Simulation only · Place data from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> via all-the-cities (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>), adapted for offline search. Coordinates and fares are approximate.</p>'
+        "</div>")
   );
 }
 
@@ -149,7 +146,7 @@ function pageDetail() {
   const r = activeRoute();
   if (!r) return empty();
   return (
-    '<div class="section-kicker">DEMO DETAILS</div><h1>' +
+    '<div class="section-kicker">Trip details</div><h1>' +
     clockDay(r.start) +
     " → " +
     clockDay(r.end) +
@@ -168,7 +165,7 @@ function pageDetail() {
     " km · Walk " +
     r.walk +
     " m</p>" +
-    '<p class="hint">Sample providers only. HubBus and HubCoach are fictional. Ride brands share one fare and time estimate.</p>' +
+    '<p class="hint">Estimated fares and times. Confirm availability with the operator.</p>' +
     r.legs.map((e, i) => legText(e, i, r)).join("") +
     "</div>" +
     '<div class="btnrow">' +
@@ -263,10 +260,13 @@ function pagePrefs() {
     (state.pref.largeText ? "checked" : "") +
     "></div></div>" +
     btn("Apply", "applyPrefs", "full") +
-    fieldLogUI() +
     '<h2>Ratings</h2><div class="pcard"><p class="hint">' +
     (state.reviews.length ? state.reviews.length + " ratings on this device." : "No ratings yet.") +
-    '</p></div><div class="alert">Ratings stay on this device and affect ranking. GPS tracking is off.</div>'
+    '</p></div><div class="alert">Ratings stay on this device and affect ranking. GPS tracking is off.</div>' +
+    fieldLogUI() +
+    '<details class="more"><summary>About TravelHub</summary>' +
+    '<p class="hint credits">Place data from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> via all-the-cities (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>), adapted for offline search. Coordinates and fares are approximate.</p>' +
+    '</details>'
   );
 }
 

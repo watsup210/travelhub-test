@@ -43,7 +43,7 @@ function pageResults(compare = false) {
         : "Latest departure that meets your arrival time.",
   }[state.sort];
   const head =
-    '<div class="section-kicker">DEMO · ESTIMATED FARES & SAMPLE PROVIDERS</div><div class="titlepair"><h1>' +
+    '<div class="section-kicker">Estimated fares and travel times</div><div class="titlepair"><h1>' +
     (compare ? "Compare" : "Pick a route") +
     "</h1>" +
     btn("Edit", "editAB", "ghost small") +
@@ -161,7 +161,7 @@ function empty(withEdit = false) {
     .filter((r) => r && (!state.deadline || r.end + 1440 * (state.dayOffset || 0) <= inDay(state.deadline)));
   const other = allRoutes().length;
   const reason = !p.length
-    ? "No connection for these places in the demo network."
+    ? "No matching route between these places."
     : !m.length
       ? "The selected modes do not connect these locations."
       : !possible.length

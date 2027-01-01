@@ -89,7 +89,7 @@ function pageSearch() {
     '</details><div class="alert" role="alert" id="searchError" style="display:none"></div>' +
     btn("Find routes →", "find", "full") +
     customPlaceForm() +
-    '<details class="more"><summary>Try a sample journey</summary>' +
+    '<details class="more"><summary>Suggested trips</summary>' +
     picks() +
     "</details>"
   );

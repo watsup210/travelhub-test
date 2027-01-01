@@ -1,0 +1,37 @@
+{
+  "Grab": {
+    "title": "Grab",
+    "color": "#007947",
+    "tint": "#e5f7ed",
+    "url": "https://www.grab.com/vn/download/"
+  },
+  "Xanh SM": {
+    "title": "Xanh SM",
+    "color": "#00686c",
+    "tint": "#dbf6f5",
+    "url": "https://www.greensm.com/vn-vi/download"
+  },
+  "be": {
+    "title": "be",
+    "color": "#153765",
+    "tint": "#fff2bf",
+    "url": "https://be.com.vn/khach-hang-ca-nhan/"
+  },
+  "FUTA": {
+    "title": "Phương Trang (FUTA)",
+    "color": "#b33d12",
+    "tint": "#fff0e6",
+    "url": "https://futabus.vn/"
+  },
+  "Kumho Samco": {
+    "title": "Kumho Samco",
+    "color": "#a41e3d",
+    "tint": "#fcecef",
+    "url": "https://kumhosamco.com.vn/"
+  },
+  "Demo coach": {
+    "title": "HubCoach",
+    "color": "#2855ae",
+    "tint": "#e9f0fc"
+  }
+}

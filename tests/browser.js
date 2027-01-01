@@ -1,0 +1,129 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { pathToFileURL } from "node:url";
+import { serve } from "../tools/dev.js";
+
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
+const server = await serve();
+const origin = "http://127.0.0.1:" + server.address().port;
+const failures = [];
+async function exercise(url) {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    timezoneId: "Asia/Ho_Chi_Minh",
+  });
+  page.setDefaultTimeout(6500);
+  page.on("pageerror", (e) => failures.push(e.message));
+  page.on("response", (r) => {
+    if (r.status() >= 400) failures.push(r.url());
+  });
+  await page.route("**/*", (route) => {
+    const request = route.request().url();
+    if (request.startsWith("http") && new URL(request).origin !== origin) {
+      failures.push(request);
+      return route.abort();
+    }
+    return route.continue();
+  });
+  await page.goto(url);
+  const click = (s) => page.locator(s).first().click();
+  const text = () => page.innerText("#view");
+  async function plan(mode, a, b, time = "08:30", people = 1) {
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await click(mode ? '[data-focus="' + mode + '"]' : "#homePlan");
+    for (const [field, value] of [
+      ["#fieldA", a],
+      ["#fieldB", b],
+    ]) {
+      await page.fill(field, value);
+      await page.press(field, "Enter");
+    }
+    await page.fill("#time", time);
+    if (people > 1) {
+      await click("#options summary");
+      await page.selectOption("#people", String(people));
+    }
+    await click("#find");
+  }
+  async function cheapest() {
+    await click("[data-sort=Cheapest]");
+    await click(".choice");
+  }
+  await plan("", "ga bien hoa", "vgu");
+  await cheapest();
+  assert.match(await text(), /28,000/);
+  await click("#startTrip");
+  await click("#nextStep");
+  await page.reload();
+  await click("#resumeTrip");
+  assert.match(await text(), /Thủ Dầu Một/);
+  await click("#nextStep");
+  await click("#nextStep");
+  await click('[data-rate="4"]');
+  await click("#submitReview");
+  await page.reload();
+  await click("[data-nav=saved]");
+  assert.match(await text(), /VGU Campus/);
+  assert.equal(await page.locator("#resumeTrip").count(), 0);
+  await plan("Bus", "Bến xe buýt Bình Khánh", "Bến xe buýt Sài Gòn", "20:00");
+  await cheapest();
+  await click("[data-bus]");
+  assert.match(await page.innerText("#busPreview"), /Last bus/);
+  await click("#busClose");
+  await click("#backResults");
+  await click("#editAB");
+  await page.fill("#time", "20:01");
+  await click("#find");
+  assert.match(await text(), /No matching route/);
+  await click("#unfilter");
+  assert.ok(await page.locator(".choice").count());
+  await plan("Coach", "TP. Hồ Chí Minh", "Đà Lạt", "08:30", 2);
+  await cheapest();
+  assert.match(await text(), /698,000/);
+  await click('[data-booking="1"]');
+  await click("#seatHelp");
+  assert.equal(await page.locator("[data-pick-seat]:enabled[aria-pressed=true]").count(), 2);
+  await click("#confirmDemo");
+  await click("#bookingDone");
+  await click("#startTrip");
+  await click("#boarded");
+  await click("#nextStep");
+  await click("#arrivalDelay summary");
+  await page.fill("#lateMins", "15");
+  assert.match(await page.innerText("#laterStatus"), /needs to change/);
+  await click("#acceptDelay");
+  assert.match(await text(), /21:15/);
+  await plan("Ride", "Chợ Bến Thành", "Bến xe buýt Bình Khánh");
+  await cheapest();
+  await click('[data-leg="0"][data-brand="1"]');
+  await click("[data-alternate]");
+  await click('[data-booking="0"]');
+  await click('[data-switch="Grab"]');
+  await click("#fareEdit summary");
+  await page.fill("#quotedCost", "157000");
+  await page.fill("#quotedWait", "16");
+  await click("#applyQuote");
+  await click("#confirmDemo");
+  await click("#bookingDone");
+  assert.match(await text(), /157,000/);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await click("#abtn");
+  await click(".langbtn");
+  await page.locator("[data-l=vi].on").waitFor();
+  assert.ok(
+    await page.evaluate(
+      () => document.querySelector("#view").scrollWidth <= document.querySelector("#view").clientWidth + 1,
+    ),
+  );
+  assert.deepEqual(failures, []);
+  await page.close();
+  console.log("Passed mobile workflow:", url);
+}
+try {
+  await exercise(pathToFileURL("index.html").href);
+  await exercise(origin);
+} finally {
+  server.close();
+  await browser.close();
+}

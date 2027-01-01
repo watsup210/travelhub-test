@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TravelHub | Journey planner</title>
+    <link rel="stylesheet" href="../css/main.css" />
+  </head>
+  <body>
+    <div class="play-overlay" id="playOverlay">
+      <div class="play-center">
+        <div class="bigphone">
+          <div class="apphead">
+            <b>travel<span>hub</span></b
+            ><span class="grow"></span
+            ><button class="abtn" id="abtn" type="button" aria-label="Larger text" title="Larger text">
+              A+</button
+            ><button class="langbtn" type="button" aria-label="Language / Ngôn ngữ">
+              <span data-l="en" class="on">ENG</span><span data-l="vi">VIE</span>
+            </button>
+          </div>
+          <div id="view" class="view"></div>
+          <div id="phoneNav" class="pnav"></div>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

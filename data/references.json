@@ -1,0 +1,33 @@
+{
+  "primary": {
+    "bus20": {
+      "label": "HCMC transport authority (2025)",
+      "url": "https://sgtvt.hochiminhcity.gov.vn/Files/1115/2025_112_31%20tuyen.pdf#page=24",
+      "checked": "2026-12-29"
+    },
+    "futa": {
+      "label": "FUTA Bus Lines — popular routes",
+      "url": "https://futabus.vn/",
+      "checked": "2026-12-24"
+    },
+    "grab": {
+      "label": "GrabCar — HCMC fares",
+      "url": "https://www.grab.com/vn/transport/car/",
+      "checked": "2026-12-24"
+    }
+  },
+  "additional": {
+    "grab2026": {
+      "label": "Grab — 2026 fare table",
+      "url": "https://www.grab.com/vn/blog/bang-thong-tin-cac-dich-vu-tren-ung-dung-grab/"
+    },
+    "kumho": {
+      "label": "Kumho Samco — HCMC to Đà Lạt",
+      "url": "https://kumho.nhaxe.vn/"
+    },
+    "tb": {
+      "label": "Bến xe Miền Đông mới — 2026 Thành Bưởi notice",
+      "url": "https://www.benxemiendongmoi.com.vn/Service/Post/cong-ty-tnhh-thanh-buoi-dang-ky-khai-thac-tuyen-da-lat-tai-ben-xe-mien-dong-moi?page=4"
+    }
+  }
+}

@@ -1,0 +1,708 @@
+@font-face {
+  font-family: "Manrope Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(../assets/manrope-extended.woff2) format("woff2-variations");
+  unicode-range:
+    U+D, U+20, U+A0, U+100-113, U+116-12B, U+12E-130, U+134-137, U+139-13E, U+141-148, U+14A-14D, U+150-151,
+    U+154-17E, U+192, U+1A0-1A1, U+1AF-1B0, U+218-21B, U+259, U+2C7, U+2DD, U+1E80-1E85, U+1E9E, U+1EF2-1EF9,
+    U+2020, U+20A3, U+20A9-20AB, U+20AE, U+20B1, U+20B4, U+20B9-20BA, U+20BD, U+20BF;
+}
+@font-face {
+  font-family: "Manrope Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(../assets/manrope-vietnamese.woff2) format("woff2-variations");
+  unicode-range:
+    U+D, U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Manrope Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(../assets/manrope-latin.woff2) format("woff2-variations");
+  unicode-range:
+    U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E,
+    U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+#playOverlay,
+#playOverlay :is(input, button, select),
+dialog,
+dialog :is(input, button, select) {
+  font-family: "Manrope Variable", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+:root {
+  --ink: #112341;
+  --muted: #506582;
+  --key: #185dec;
+  --ptext: var(--ink);
+  --psoft: var(--muted);
+  --blue: var(--key);
+  --hair: #e5eaf2;
+}
+#playOverlay {
+  background: #0a1529;
+  gap: clamp(40px, 8vw, 132px);
+  backdrop-filter: none;
+}
+#playOverlay .bigphone {
+  background: #fff;
+  border: 0;
+  box-shadow: 0 25px 80px #030a1757;
+}
+#playOverlay .apphead {
+  border-bottom: 0;
+  background: #fff;
+  padding: 18px 21px 10px;
+  gap: 11px;
+}
+#playOverlay .apphead b {
+  color: #0f213d;
+  font-weight: 850;
+  letter-spacing: -1.35px;
+  font-size: 23px;
+}
+#playOverlay .apphead b span {
+  color: #2165eb;
+}
+#playOverlay .apphead small {
+  display: none;
+}
+#playOverlay .apphead .abtn {
+  margin-left: auto;
+}
+#playOverlay .apphead .grow {
+  display: none;
+}
+#playOverlay .apphead :is(.langbtn, .abtn) {
+  border-color: #e4eaf4;
+  background: #f4f7fc;
+  color: #426082;
+  min-height: 33px;
+}
+#playOverlay .langbtn span.on,
+#playOverlay .apphead .abtn.on {
+  background: #163965;
+  color: white;
+}
+#playOverlay #view {
+  background: #fff;
+  padding: 14px 21px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: #d7e0ef transparent;
+  overscroll-behavior: contain;
+}
+#view :is(button, input, select, a):focus-visible,
+.overview button:focus-visible,
+dialog :is(button, a, select):focus-visible {
+  outline: 3px solid #4f96ff;
+  outline-offset: 2px;
+}
+#view h1 {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.24;
+}
+#view h2 {
+  letter-spacing: -0.45px;
+  font-size: 18px;
+  margin: 20px 0 8px;
+  line-height: 1.35;
+}
+#view .hint,
+#view small {
+  color: var(--muted);
+}
+#view .home-intro {
+  border-radius: 21px;
+  padding: 21px;
+  position: relative;
+  background: #5c95f1;
+  isolation: isolate;
+  overflow: hidden;
+}
+#view .sky {
+  position: absolute;
+  bottom: 44px;
+  left: 0;
+  width: 100%;
+  z-index: -2;
+}
+#view .home-intro:after {
+  content: "";
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, #164eac 1%, #1e58bfbd 33%, #2969bd0c 77%);
+}
+#view .home-intro h1 {
+  font-size: 34px;
+  color: #fff;
+  margin: 0;
+  letter-spacing: -1.3px;
+}
+#view .home-intro p {
+  color: #fff;
+  font-size: 13px;
+  margin: 5px 0 40px;
+  font-weight: 550;
+}
+#view #homePlan {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-start;
+  border: none;
+  text-align: left;
+  padding: 0 15px;
+  min-height: 50px;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 4px 18px #06275826;
+  color: #102752;
+  width: 100%;
+  font-weight: 780;
+  font-size: 16px;
+}
+#homePlan svg {
+  width: 21px;
+  height: 21px;
+  color: #215eda;
+}
+#homePlan span:last-child {
+  margin-left: auto;
+  font-size: 23px;
+  color: #215eda;
+}
+#view .mode-rack {
+  margin: 16px 0 25px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+#view .mode-rack button {
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #edf2f9;
+  background: #f4f7fc;
+  padding: 7px 0 11px;
+  gap: 4px;
+  border-radius: 15px;
+  color: var(--ink);
+  transition: background 0.2s ease;
+}
+#view .mode-rack button svg {
+  width: min(82%, 74px);
+  height: 47px;
+}
+#view .mode-rack button:hover,
+#view .home-list button:hover {
+  background: #e9f1ff;
+}
+#view .home-list button,
+#view .line-list button {
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 10px 1px;
+  gap: 13px;
+  line-height: 1.38;
+  font-size: 14px;
+}
+#view .home-list button + button,
+#view .line-list > div + div {
+  border-top: 1px solid var(--hair);
+}
+#view .home-list button > span:nth-child(2) {
+  min-width: 0;
+}
+#view .home-list button > span:last-child {
+  margin-left: auto;
+  color: #677f9d;
+  font-size: 21px;
+}
+#view .home-list small,
+#view .line-list small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+#view .home-list .pin-art {
+  display: grid;
+  place-items: center;
+  background: #f0f5ff;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  color: #2b5dbc;
+  font-size: 19px;
+}
+.pin-art svg {
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  width: 18px;
+}
+#view .line-list > div {
+  display: flex;
+  align-items: center;
+}
+#view .line-list small {
+  white-space: normal;
+}
+#view .line-list button[data-unpin-line] {
+  justify-content: center;
+  width: 40px;
+  flex-shrink: 0;
+  font-size: 20px;
+}
+#view .credits {
+  font-size: 11px;
+  line-height: 1.5;
+  border-top: 1px solid var(--hair);
+  margin-top: 16px;
+  padding-top: 13px;
+}
+#phoneNav {
+  border-top: 1px solid var(--hair);
+  background: white;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+#phoneNav button {
+  font-weight: 650;
+  padding: 6px 0;
+  font-size: 11px;
+}
+#phoneNav button.on {
+  color: #155de5;
+}
+#phoneNav button.on span {
+  background: #eaf2ff;
+  border-radius: 16px;
+  width: 46px;
+  margin: 0 auto 3px;
+  display: grid;
+  place-items: center;
+  height: 26px;
+}
+#phoneNav button span {
+  height: 26px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 3px;
+}
+#view .pcard,
+#view .choice {
+  border-color: #dce4f0;
+  border-radius: 16px;
+  box-shadow: none;
+}
+#view .choice.best {
+  background: #f5f9ff;
+  border-color: #5491fb;
+}
+#view .choice .prow strong {
+  letter-spacing: -0.35px;
+}
+#view .tabs {
+  background: #f1f4fa;
+  border-color: #ebeff7;
+}
+#view .tabs button.on {
+  color: #114fc3;
+}
+#view .pinput,
+#view .station input {
+  background: #f7f9fd;
+  box-shadow: none;
+}
+#view .pbutton.full:not(.ghost) {
+  background: #185bec;
+  color: white;
+  min-height: 48px;
+  border-radius: 13px;
+}
+#view .section-kicker {
+  letter-spacing: 1.15px;
+  color: #4d6788;
+}
+#view .form-card {
+  background: #fff;
+  padding-block: 16px;
+}
+#view .form-card #swap {
+  padding: 6px 13px;
+}
+#view .quick-reserve {
+  border: 1px solid #dfe6f2;
+  border-radius: 16px;
+  padding: 0 13px;
+}
+#view .quick-reserve .reserve-label {
+  display: none;
+}
+#view .line-action,
+#view .quick-reserve .open-booking {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  margin: 0;
+  padding: 13px 0;
+  color: var(--ink);
+  font-weight: 750;
+  font-size: 14px;
+  width: 100%;
+  line-height: 1.4;
+}
+#view .quick-reserve button + button {
+  border-top: 1px solid var(--hair);
+}
+#view .line-action small,
+#view .quick-reserve button small {
+  display: block;
+  color: #506582;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 3px;
+}
+#view .line-action span:last-child,
+#view .quick-reserve button span:last-child {
+  margin-left: auto;
+  color: #557097;
+  font-size: 22px;
+}
+#view .quick-reserve .mode-glyph,
+#view .line-action .mode-glyph {
+  width: 33px;
+  height: 33px;
+  border-radius: 11px;
+}
+#view .quick-reserve button:hover,
+#view .line-action:hover {
+  color: var(--key);
+}
+#view #focusMode,
+#view #clearBus,
+#view #boarded,
+#seatHelp,
+#pinLine,
+.calendar button {
+  color: #1456bd;
+  border: 0;
+  padding: 11px 15px;
+  background: #edf4ff;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 8px 0;
+}
+#view #focusMode span {
+  margin-left: 6px;
+}
+#view #boarded,
+.calendar button {
+  width: 100%;
+}
+#view #boarded[aria-pressed="true"],
+#pinLine[aria-pressed="true"] {
+  color: #106447;
+  background: #dcf6ef;
+}
+.calendar {
+  text-align: center;
+  margin: 7px 0 16px;
+}
+.calendar small {
+  display: block;
+  font-size: 12px;
+  color: #4c617b;
+}
+#reachable .tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+#reachable .tabs button {
+  padding-inline: 3px;
+}
+#busDialog {
+  --accent: #155cdc;
+  --edge: #c4d9fc;
+  color: var(--ink);
+  border: none;
+  padding: 0;
+  border-radius: 22px;
+  font-size: 14px;
+  width: min(415px, calc(100vw - 24px));
+  max-width: none;
+  max-height: none;
+  background: #fff;
+  line-height: 1.45;
+}
+#busDialog::backdrop {
+  background: #09182c99;
+  backdrop-filter: blur(3px);
+}
+.bus-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+}
+.bus-sheet header,
+.bus-sheet footer {
+  flex-shrink: 0;
+  padding: 15px 19px;
+}
+.bus-sheet header,
+.bus-period {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bus-sheet header {
+  background: #eaf3ff;
+  color: #1449a6;
+}
+.bus-sheet h2 {
+  margin: 4px 0;
+  font-size: 1.4em;
+  letter-spacing: -0.4px;
+}
+.bus-sheet header small {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.1px;
+}
+#busClose {
+  border: 0;
+  background: #fff;
+  color: #1547a8;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  font-size: 22px;
+}
+.bus-sheet section {
+  padding: 18px 19px 5px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.bus-sheet section small {
+  display: block;
+  font-size: 0.9em;
+  color: #4c6585;
+}
+.bus-sheet section p {
+  color: #4e6380;
+  font-size: 0.9em;
+}
+.bus-sheet .bus-period {
+  font-size: 0.94em;
+}
+.bus-sheet label {
+  display: block;
+  margin: 16px 0 6px;
+  font-weight: 700;
+}
+.bus-sheet select {
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #b3c7e5;
+  width: 100%;
+  border-radius: 11px;
+  color: var(--ink);
+  font-weight: 660;
+  font-size: 1em;
+}
+#busPreview {
+  background: #f3f7ff;
+  margin: 15px 0 8px;
+  border-radius: 12px;
+  padding: 13px;
+}
+#busPreview b {
+  font-size: 0.85em;
+  color: #47668a;
+}
+#busPreview strong {
+  display: block;
+  margin: 3px 0 6px;
+  font-size: 1.09em;
+}
+#busDialog .service-facts {
+  background: #f3f6fa;
+  padding: 11px;
+  border-radius: 10px;
+}
+#busDialog .service-facts a {
+  display: block;
+  margin: 5px 0;
+  color: #104dbe;
+}
+.bus-sheet footer {
+  border-top: 1px solid #dee7f3;
+}
+#useBus {
+  border: 0;
+  background: #175de2;
+  color: white;
+  padding: 13px;
+  border-radius: 12px;
+  width: 100%;
+  font-size: 1.05em;
+  font-weight: 750;
+}
+#busDialog.booking-big {
+  font-size: 16px;
+}
+#seatHelp {
+  background: var(--pale);
+  color: var(--accent);
+  font-size: 0.92em;
+}
+#seatReason:not(:empty) {
+  margin: 0 0 6px;
+}
+.quote-table {
+  margin-top: 14px;
+}
+.quote-table button {
+  display: grid;
+  grid-template-columns: 1.15fr 1.4fr 1fr 1fr;
+  background: #fff;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 4px;
+  border: 0;
+  border-bottom: 1px solid #dbe5f2;
+  font-size: 0.9em;
+  color: var(--ink);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.quote-table button[aria-pressed="true"] {
+  background: var(--pale);
+  color: var(--accent);
+  border-radius: 7px;
+}
+#bookingDialog .quote-table small {
+  margin: 4px 0 7px;
+}
+#bookingDialog .sheet-body .calendar small {
+  font-size: 0.8em;
+}
+#bookingDialog .calendar button {
+  color: var(--accent);
+  background: var(--pale);
+}
+@media (min-width: 671px) {
+  #playOverlay .bigphone {
+    width: min(455px, 92vw);
+    border-radius: 27px;
+    height: min(900px, 94dvh);
+  }
+}
+
+@media (max-width: 365px) {
+  #playOverlay #view {
+    padding: 11px 13px 19px;
+  }
+  #view .home-intro {
+    padding: 16px;
+  }
+  #view .mode-rack {
+    gap: 7px;
+  }
+  #bookingDialog .quote-table button {
+    font-size: 0.85em;
+  }
+}
+#view .vehicle-pick {
+  width: 100%;
+  background: transparent;
+  color: #174eac;
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  font-weight: 700;
+  font-size: 14px;
+  text-align: left;
+  border: none;
+  padding: 12px 0;
+}
+#view .vehicle-pick small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 500;
+}
+#view .vehicle-pick span:last-child {
+  margin-left: auto;
+  font-size: 20px;
+}
+#view .home-intro {
+  background: #5893f2;
+  padding: 18px 20px 16px;
+}
+#view .home-intro p {
+  margin-top: 2px;
+  margin-bottom: 55px;
+}
+#view .home-intro:before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 46px;
+  background: #1b4fa3;
+  z-index: -2;
+}
+#view .home-intro:after {
+  background: linear-gradient(113deg, #1449a8 2%, #1552b3d1 31%, #16498800 75%);
+}
+#view .leg .vehicle-pick .mode-glyph {
+  flex-shrink: 0;
+}
+#view .home-intro #homePlan:hover {
+  background: #f3f7ff;
+}
+#playOverlay,
+#bookingDialog,
+.bus-sheet {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 365px) {
+  #view .home-intro p {
+    margin-bottom: 45px;
+  }
+  #view .home-intro {
+    padding-inline: 14px;
+  }
+}
+#view #startTrip {
+  margin: 0 0 16px;
+}
+#view button {
+  touch-action: manipulation;
+}

@@ -28,3 +28,29 @@ This is a student prototype. Times, fares, seat maps and service choices are ill
 The optional **Search online** action sends the place query to [Photon](https://github.com/komoot/photon), which uses [OpenStreetMap](https://www.openstreetmap.org/copyright). Provider buttons open external sites. Trip details stay in the browser unless you copy or export them.
 
 The offline directory adapts Vietnamese localities from [GeoNames](https://www.geonames.org/) via [all-the-cities](https://github.com/zeke/all-the-cities) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with normalized names and added landmarks. Airport data comes from [airportsdata](https://pypi.org/project/airportsdata/20261207/). The HTML includes the airport data and Manrope font license notices.
+
+## Work with the source
+
+Use Node.js 22.12+ and npm for development. The standalone demo needs neither.
+
+```sh
+npm ci
+npm start
+```
+
+Open [localhost:3000](http://127.0.0.1:3000). This local server serves the ES modules and JSON files directly. Refresh after editing. Browser storage for this address is separate from the downloaded demo.
+
+| Directory | Purpose |
+| --- | --- |
+| [src/core](src/core) | Place lookup, route graph, schedules, pricing, ranking and storage |
+| [src/ui](src/ui) | Search form, results, provider dialogs, navigation and language controls |
+| [src/trips](src/trips) | Bus departures, coach seats, reminders, trip guidance, receipts and history |
+| [data](data) | Locations, aliases, routes, timetables, fares, operators and translations |
+| [css](css) and [assets](assets) | Styles, local fonts and license notices |
+| [tools](tools) and [tests](tests) | Build, local preview and automated checks |
+
+Start with [src/app.js](src/app.js). The planner links stops in [routing.js](src/core/routing.js), checks transfers in [planner.js](src/core/planner.js) and sorts feasible choices in [ranking.js](src/core/ranking.js). Times in the schedule data are minutes after midnight in Vietnam. Each route defines both directions. A reverse timetable can override the outbound service. Append new routes to preserve existing service keys.
+
+Run `npm test` for the core tests. For browser checks, install Chromium once with `npx playwright install chromium`, then run `npm run check`. To use an existing Chromium installation, set the `CHROME` environment variable to its executable path.
+
+Run `npm run build` to regenerate the root `index.html` from the source. Commit the updated demo alongside your source changes. Editing the generated file directly will lose those edits on the next build.

@@ -15,17 +15,9 @@ import { calendarControl } from "../trips/calendar.js";
 import { bookingHistory, cancelledList } from "../trips/receipts.js";
 import { fieldLogUI } from "../trips/observations.js";
 const samples = [
-  ["Hồ Gươm", "Hồ Tây"],
-  ["Cầu Rồng", "Phố cổ Hội An"],
-  ["Chợ Bến Thành", "Bến Bạch Đằng"],
-  ["Đại Nội Huế", "Chợ Đông Ba"],
-  ["TP. Hồ Chí Minh", "Hồ Xuân Hương"],
-  ["Hà Nội", "Sun World Hạ Long"],
-  ["Cần Thơ", "Bến Ninh Kiều"],
-  ["Nha Trang", "Tháp Bà Ponagar"],
-  ["Đà Lạt", "Thiền viện Trúc Lâm Đà Lạt"],
-  ["Hà Nội", "Tam Cốc"],
-  ["Đà Nẵng", "Đại Nội Huế"],
+  ["Ga Sài Gòn", "Chợ Bến Thành"],
+  ["TP. Hồ Chí Minh", "Bãi Sau"],
+  ["TP. Hồ Chí Minh", "Bến Ninh Kiều"],
 ];
 const picks = () =>
   samples
@@ -36,7 +28,6 @@ const picks = () =>
     .join("");
 function pageHome() {
   const recent = state.history.filter((r) => roadStops.has(r.a) && roadStops.has(r.b));
-  const suggestions = landmarks.slice(0, 8);
   return (
     progressBanner() +
     '<div class="home-intro">' +
@@ -78,8 +69,8 @@ function pageHome() {
           )
           .join("") +
         "</div>"
-      : '<h2>Explore Vietnam</h2><div class="home-list">' +
-        suggestions
+      : '<h2>Explore southern Vietnam</h2><div class="home-list">' +
+        landmarks
           .map(
             (n) =>
               '<button data-place="' +

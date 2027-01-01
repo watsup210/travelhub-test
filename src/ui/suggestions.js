@@ -142,10 +142,7 @@ function populateSuggest(id, key) {
     other = key === "a" ? "b" : "a";
   let list = q
     ? [...lookup(q), ...recentMatches(q)]
-    : [
-        ...recentMatches(""),
-        ...landmarks.map((name) => PLACES.find((p) => p.name === name)).filter(Boolean),
-      ];
+    : landmarks.map((name) => PLACES.find((p) => p.name === name)).filter(Boolean);
   if (!q && other === "a" && isChosen("a", state.a) && state.time && state.tripDate) {
     const picks = [];
     const featured = PLACES.filter((p) => landmarks.includes(p.name) && p.name !== state.a)
@@ -158,7 +155,7 @@ function populateSuggest(id, key) {
         .slice(0, 6);
       inspectBatch(state.aPlace, nearby.map((x) => x[0]), picks);
     }
-    list = picks.map((x) => x.point).slice(0, 4);
+    list = picks.map((x) => x.point).slice(0, landmarks.length);
   }
   list = list
     .filter(

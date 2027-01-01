@@ -1,3 +1,4 @@
+import { nearbyPlaces } from "./location.js";
 import { state } from "../core/state.js";
 import { $, normalize, esc } from "../core/format.js";
 import {
@@ -116,7 +117,7 @@ function showMatches(id, key, matches) {
       b = document.createElement("button");
     b.type = "button";
     b.id = id + "Result" + i;
-    const source = item.source === "curated" ? "Offline" : item.source;
+    const source = p.km != null ? "≈ " + Math.max(0.01, p.km).toFixed(2) + " km" : item.source === "curated" ? "Offline" : item.source;
     b.innerHTML =
       "<b>" + esc(item.name) + "</b><small>" + esc(item.detail) + " · " + esc(source) + "</small>";
     b.onmousedown = (e) => e.preventDefault();
@@ -135,11 +136,18 @@ function showMatches(id, key, matches) {
   });
   out.scrollTop = 0;
 }
-function populateSuggest(id, key) {
+function populateSuggest(id, key, focused = false) {
   const input = $(id);
   if (!input) return;
   const q = normalize(input.value),
     other = key === "a" ? "b" : "a";
+  if (!q || (focused && isChosen(key, input.value))) {
+    const near = nearbyPlaces().filter((p) => p.name !== state[other]);
+    if (near.length) {
+      showMatches(id, key, near.slice(0, 3));
+      return;
+    }
+  }
   let list = q
     ? [...lookup(q), ...recentMatches(q)]
     : landmarks.map((name) => PLACES.find((p) => p.name === name)).filter(Boolean);

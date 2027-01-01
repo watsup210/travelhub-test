@@ -21,9 +21,11 @@ For a shorter comparison, try **Ga Biên Hòa** to **VGU Campus** for one person
 - **Saved** keeps plans, trip history and demo confirmations in the current browser when local storage is available.
 - **Missed departure** lets you plan again from the transfer stop. Delays and changes of location are entered manually.
 
-Times, fares, seat maps and service choices are illustrative. Confirm actual services with the operator before travelling. TravelHub does not track GPS, reserve seats, dispatch drivers or process payments.
+Times, fares, seat maps and service choices are illustrative. Confirm actual services with the operator before travelling. TravelHub does not track movement, reserve seats, dispatch drivers or process payments.
 
 ## Data and privacy
+
+Tap an empty From or To field and allow browser location, or select **Use my location** to refresh. The app suggests up to three listed stops within 10 km by straight-line distance. Select a stop to plan from or to it. Nearby stops and distances stay in memory for five minutes. Device coordinates are not saved or sent to the search provider. Denying access keeps manual search available.
 
 Search uses a road-trip directory. Known offshore and ferry-dependent destinations are excluded. Coordinates and online results suggest named stops within 1 km in a straight line. Select the stop explicitly. The demo does not verify roads or bridges in real time.
 

@@ -1,3 +1,4 @@
+import { locate } from "./location.js";
 import { state, persist } from "../core/state.js";
 import { go, renderPage, wire } from "./navigation.js";
 import { esc, normalize, $, inDay } from "../core/format.js";
@@ -45,6 +46,7 @@ function pageSearch() {
     "<h1>Plan a journey</h1>" +
     focusControl() +
     '<p class="hint">Road trips only. Coordinates and online results suggest listed stops within 1 km.</p><div class="pcard form-card">' +
+    '<button type="button" id="locate" class="pbutton ghost small">Use my location</button><div class="hint" id="gpsStatus" role="status"></div>' +
     placeField("From", "fieldA", state.a) +
     '<div class="swaprow">' +
     btn("Swap", "swap", "ghost small") +
@@ -144,6 +146,19 @@ function submitJourney() {
 
 function wireSearch() {
   wire("find", submitJourney);
+  let active = "fieldA";
+  const refresh = () => {
+    const field = document.activeElement;
+    if (field?.id === "fieldA" || field?.id === "fieldB") {
+      const key = field.id === "fieldA" ? "a" : "b";
+      if (!field.value.trim() || isChosen(key, field.value)) populateSuggest(field.id, key, true);
+    }
+  };
+  wire("locate", () => {
+    if (state.a && !state.b) active = "fieldB";
+    $(active).focus();
+    locate(refresh, true);
+  });
   document.querySelectorAll("[data-clear]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -169,13 +184,17 @@ function wireSearch() {
       searchStatus("");
       populateSuggest(id, key);
     };
+    input.onclick = () => {
+      if (!input.value.trim() || isChosen(key, input.value)) locate(refresh);
+    };
     input.onfocus = () => {
+      active = id;
       cancelLookup();
       const other = id === "fieldA" ? "fieldB" : "fieldA";
       $(other + "Suggest").replaceChildren();
       $(other).setAttribute("aria-expanded", "false");
       input.select();
-      populateSuggest(id, key);
+      populateSuggest(id, key, true);
     };
     input.onblur = () =>
       setTimeout(() => {

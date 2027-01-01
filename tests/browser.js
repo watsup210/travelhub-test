@@ -129,7 +129,39 @@ async function exercise(url, width = 390) {
   await page.close();
   console.log("Passed workflow at " + width + "px:", url);
 }
+async function testLocation() {
+  let page = await browser.newPage({
+    permissions: ["geolocation"],
+    geolocation: { latitude: 10.772123, longitude: 106.698123, accuracy: 20 },
+    viewport: { width: 390, height: 844 },
+  });
+  page.setDefaultTimeout(5000);
+  await page.goto(origin);
+  await page.click("#homePlan");
+  await page.click("#fieldA");
+  await page.waitForSelector("#fieldAResult0 small:text('km')");
+  assert.equal(await page.innerText("#fieldAResult0 b"), "Chợ Bến Thành");
+  assert.equal(await page.locator("#fieldASuggest button").count(), 3);
+  await page.click("#fieldAResult0");
+  await page.click("#fieldB");
+  assert.match(await page.innerText("#fieldBSuggest"), /km/);
+  assert.doesNotMatch(await page.innerText("#fieldBSuggest"), /Chợ Bến Thành/);
+  assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes("10.772123"));
+  await page.close();
+  page = await browser.newPage({permissions: []});
+  page.setDefaultTimeout(5000);
+  await page.goto(origin);
+  await page.reload();
+  await page.click("#homePlan");
+  await page.click("#locate");
+  await page.waitForSelector("#gpsStatus:text('blocked')");
+  await page.fill("#fieldB", "ho guom");
+  await page.waitForSelector("#fieldBResult0 b:text('Hồ Gươm')");
+  await page.close();
+  console.log("Location, exclusion, denied permission and manual fallback passed");
+}
 try {
+  await testLocation();
   await exercise(pathToFileURL("index.html").href);
   await exercise(origin);
   await exercise(pathToFileURL("index.html").href, 1366);

@@ -25,6 +25,8 @@ Times, fares, seat maps and service choices are illustrative. Confirm actual ser
 
 ## Data and privacy
 
+Search uses a road-trip directory. Known offshore and ferry-dependent destinations are excluded. Coordinates and online results suggest named stops within 1 km in a straight line. Select the stop explicitly. The demo does not verify roads or bridges in real time.
+
 The optional **Search online** action sends the place query to [Photon](https://github.com/komoot/photon), which uses [OpenStreetMap](https://www.openstreetmap.org/copyright). Provider buttons open external sites. Trip details stay in the browser unless you copy or export them.
 
 The offline directory adapts Vietnamese localities from [GeoNames](https://www.geonames.org/) via [all-the-cities](https://github.com/zeke/all-the-cities) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with normalized names and added landmarks. Airport data comes from [airportsdata](https://pypi.org/project/airportsdata/20261207/). The HTML includes the airport data and Manrope font license notices.

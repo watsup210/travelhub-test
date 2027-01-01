@@ -1,4 +1,4 @@
-import { landmarks } from "../core/catalog.js";
+import { roadStops, landmarks } from "../core/catalog.js";
 import { state, browserSaved } from "../core/state.js";
 import { progressBanner, sameTrip, stored, archive } from "../trips/history.js";
 import { cityArt, vehicleArt, modeIcon, btn } from "./common.js";
@@ -20,8 +20,8 @@ const samples = [
   ["Chợ Bến Thành", "Bến Bạch Đằng"],
   ["Đại Nội Huế", "Chợ Đông Ba"],
   ["TP. Hồ Chí Minh", "Hồ Xuân Hương"],
-  ["Hà Nội", "Vịnh Hạ Long"],
-  ["Cần Thơ", "Chợ nổi Cái Răng"],
+  ["Hà Nội", "Sun World Hạ Long"],
+  ["Cần Thơ", "Bến Ninh Kiều"],
   ["Nha Trang", "Tháp Bà Ponagar"],
   ["Đà Lạt", "Thiền viện Trúc Lâm Đà Lạt"],
   ["Hà Nội", "Tam Cốc"],
@@ -35,6 +35,7 @@ const picks = () =>
     )
     .join("");
 function pageHome() {
+  const recent = state.history.filter((r) => roadStops.has(r.a) && roadStops.has(r.b));
   const suggestions = landmarks.slice(0, 8);
   return (
     progressBanner() +
@@ -60,14 +61,14 @@ function pageHome() {
       .join("") +
     "</div>" +
     favoriteLines() +
-    (state.history.length
+    (recent.length
       ? '<h2>Recent searches</h2><div class="home-list">' +
-        state.history
+        recent
           .slice(0, 3)
           .map(
-            (r, i) =>
+            (r) =>
               '<button data-recent="' +
-              i +
+              state.history.indexOf(r) +
               '">' +
               '<span class="pin-art"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/></svg></span><span><b>' +
               esc(r.b) +

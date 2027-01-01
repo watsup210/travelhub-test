@@ -75,5 +75,5 @@ test("all returned trips respect endpoints, transfer time, fares and passenger l
     }
   }
   // Update only after reviewing changes to the sample network.
-  assert.deepEqual([queries, matches, journeys], [12688, 1592, 24337]);
+  assert.deepEqual([queries, matches, journeys], [12416, 1580, 24215]);
 });

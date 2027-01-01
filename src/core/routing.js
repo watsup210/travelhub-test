@@ -1,6 +1,6 @@
 import { findPlace } from "./search.js";
 import { edges, hubs } from "./network.js";
-import { indexKey, canon } from "./catalog.js";
+import { directory, indexKey, canon } from "./catalog.js";
 import { estimatedGrabFare } from "./pricing.js";
 import { state } from "./state.js";
 // Estimate access to nearby hubs before enumerating bounded, loop-free paths.
@@ -57,7 +57,12 @@ function connections(a, b) {
 
 const routeCache = {};
 function paths() {
-  if (!state.a || !state.b) return [];
+  for (const key of ["a", "b"]) {
+    const point = directory.get(indexKey(state[key] || ""));
+    const selected = state[key + "Place"];
+    if (!point || point.name !== state[key]) return [];
+    if (selected?.name === point.name && (point.lat !== selected.lat || point.lon !== selected.lon)) return [];
+  }
   const id = JSON.stringify([state.a, state.b, position(state.a), position(state.b), state.allowedModes]);
   if (routeCache.graph?.id !== id) routeCache.graph = { id, value: makePaths() };
   return routeCache.graph.value;

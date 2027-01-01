@@ -11,7 +11,7 @@ import {
   recentMatches,
   isChosen,
 } from "../core/search.js";
-import { PLACES, landmarks } from "../core/catalog.js";
+import { excludedNames, indexKey, PLACES, landmarks } from "../core/catalog.js";
 import { distanceKm } from "../core/routing.js";
 import { inspectBatch } from "./discovery.js";
 let lastOnlineLookup = 0;
@@ -34,6 +34,7 @@ async function onlinePlaces(id, key) {
   const input = $(id);
   if (!input) return;
   const q = input.value.trim();
+  if (excludedNames.has(indexKey(q))) return showSearchError("No matching road stop. Try a mainland town or terminal.");
   if (q.length < 2) return showSearchError("Enter at least 2 characters to search online.");
   let button = $("online" + id);
   if (button) button.disabled = true;
@@ -44,7 +45,7 @@ async function onlinePlaces(id, key) {
       const cached = SEARCH_CACHE.get(normalize(q));
       input.focus();
       showMatches(id, key, [...cached, ...curated(q)].slice(0, 12));
-      searchStatus("Cached online results. Select a location.");
+      searchStatus("Choose a listed road stop near the search result.");
       return;
     }
     if (currentSearchController) currentSearchController.abort();
@@ -79,9 +80,8 @@ async function onlinePlaces(id, key) {
     showMatches(id, key, combined);
     searchStatus(
       results.length
-        ? results.length +
-            " online place(s) returned. Select the correct place — house-number coverage varies."
-        : "No exact online match. Add a city or district, or try another spelling.",
+        ? "Choose a listed road stop near the search result."
+        : "No listed road stop nearby. Try a mainland town or terminal.",
     );
   } catch (e) {
     if (token !== state.searchToken || $(id) !== input) return;
@@ -171,8 +171,8 @@ function populateSuggest(id, key) {
     $(id + "Suggest").innerHTML =
       '<p class="hint empty-suggest">' +
       (/^\d+.*[,]/.test(q)
-        ? "Check latitude and longitude. Example: 10.948, 106.823"
-        : "No offline match. Try another spelling or search online.") +
+        ? "No listed road stop nearby. Try a mainland town or terminal."
+        : "No matching road stop. Try a mainland town or terminal.") +
       "</p>";
 }
 

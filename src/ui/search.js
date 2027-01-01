@@ -44,7 +44,7 @@ function pageSearch() {
   return (
     "<h1>Plan a journey</h1>" +
     focusControl() +
-    '<p class="hint">Type a place or paste latitude, longitude.</p><div class="pcard form-card">' +
+    '<p class="hint">Road trips only. Coordinates and online results suggest listed stops within 1 km.</p><div class="pcard form-card">' +
     placeField("From", "fieldA", state.a) +
     '<div class="swaprow">' +
     btn("Swap", "swap", "ghost small") +

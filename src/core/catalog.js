@@ -3,7 +3,39 @@ import { normalize } from "./format.js";
 import { read } from "./storage.js";
 import locations from "../../data/locations.json" with { type: "json" };
 import aliases from "../../data/aliases.json" with { type: "json" };
-const PLACES = locations.map((p) => ({ ...p }));
+// Exclude offshore, ferry-dependent and uncertain endpoints in the offline model.
+const excluded = new Set([
+  "Phú Quốc",
+  "Vịnh Hạ Long",
+  "Cần Giờ",
+  "Cát Bà",
+  "Dương Đông",
+  "Côn Sơn",
+  "Cô Tô",
+  "Lý Sơn",
+  "Phú Quý",
+  "Cù Lao Dung",
+  "Hoàng Sa",
+  "Chợ nổi Cái Răng",
+  "Sân bay Phú Quốc",
+  "Chợ đêm Phú Quốc",
+  "Sân bay Côn Đảo",
+  "Bà Nà Hills",
+  "Vườn quốc gia Cát Tiên",
+]);
+const PLACES = locations.filter((p) => !excluded.has(p.name)).map((p) => ({ ...p }));
+export const roadStops = new Map(PLACES.map((p) => [p.name, p]));
+export function nearbyStop(point, radius = 1) {
+  let best;
+  for (const p of roadStops.values()) {
+    const km = 111 * Math.hypot(p.lat - point.lat, (p.lon - point.lon) * Math.cos(p.lat * Math.PI / 180));
+    if (km <= radius) {
+      best = p;
+      radius = km;
+    }
+  }
+  return best;
+}
 const nicknames = new Map(Object.entries(aliases));
 const canon = (x) => (x === "Miền Đông New Bus Station" ? EAST_TERMINAL : x);
 
@@ -11,6 +43,7 @@ const indexKey = (s) =>
   normalize(s)
     .replace(/đ/g, "d")
     .replace(/[^a-z0-9]/g, "");
+export const excludedNames = new Set([...excluded, "Côn Đảo", "PQC", "VCS"].map(indexKey));
 const directory = new Map(PLACES.map((p) => [indexKey(p.name), p]));
 function addPlace(name, lat, lon, detail, aliases = "") {
   const k = indexKey(name);
@@ -65,7 +98,7 @@ const myPins = read("th5-pins", []).filter(
   (x) => typeof x.name === "string" && x.name.length <= 96 && pin(x.lat + ", " + x.lon),
 );
 function addPrivatePoint(x) {
-  if (directory.has(indexKey(x.name))) return;
+  if (excludedNames.has(indexKey(x.name)) || directory.has(indexKey(x.name)) || !nearbyStop(x, 0.001)) return;
   addPlace(x.name, x.lat, x.lon, "Personal pin");
   const p = directory.get(indexKey(x.name));
   Object.assign(p, {
@@ -83,11 +116,11 @@ export const landmarks = [
   "Hồ Gươm",
   "Phố cổ Hội An",
   "Chợ Bến Thành",
-  "Vịnh Hạ Long",
+  "Sun World Hạ Long",
   "Cầu Rồng",
   "Đại Nội Huế",
   "Hồ Xuân Hương",
-  "Chợ nổi Cái Răng",
+  "Bến Ninh Kiều",
   "Tam Cốc",
   "Tháp Bà Ponagar",
   "Hồ Tây",

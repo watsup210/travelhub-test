@@ -1,5 +1,5 @@
 import { state } from "./state.js";
-import { pin, PLACES, searchWords, indexKey, nicknames } from "./catalog.js";
+import { excludedNames, nearbyStop, roadStops, pin, PLACES, searchWords, indexKey, nicknames } from "./catalog.js";
 import { normalize } from "./format.js";
 import { read, write } from "./storage.js";
 const SEARCH_CACHE = new Map();
@@ -7,7 +7,7 @@ function findPlace(v) {
   return (
     (state.a === v && state.aPlace) ||
     (state.b === v && state.bPlace) ||
-    pin(v) ||
+    (pin(v) && nearbyStop(pin(v), 0.001)) ||
     PLACES.find((p) => p.name === v) ||
     placeRecents.find((p) => p.name === v)
   );
@@ -33,7 +33,7 @@ function setSelectedPlace(key, p) {
 }
 function isChosen(key, value) {
   const p = state[key + "Place"];
-  return !!(p && normalize(p.name) === normalize(value));
+  return !!(p && PLACES.some((t) => t.name === p.name && t.lat === p.lat && t.lon === p.lon) && normalize(p.name) === normalize(value));
 }
 
 function normalizeResults(data) {
@@ -73,7 +73,9 @@ function fromPhoton(d) {
         p.lat <= 23.5 &&
         p.lon >= 102 &&
         p.lon <= 110,
-    );
+    )
+    .map((p) => nearbyStop(p))
+    .filter((p, i, list) => p && list.indexOf(p) === i);
 }
 function rememberPlace(p) {
   const x = normalizedPlace(p);
@@ -84,14 +86,16 @@ function rememberPlace(p) {
   write(HISTORY_LOCATIONS_KEY, placeRecents);
 }
 function recentMatches(q) {
+  if (excludedNames.has(indexKey(q))) return [];
   const s = normalize(q);
   return placeRecents
+    .map((p) => roadStops.get(p.name)).filter(Boolean)
     .filter((p) => p.name && (!s || normalize(p.name + " " + p.detail).includes(s)))
     .slice(0, 4);
 }
 function curated(q) {
   const v = normalize(q);
-  if (!v) return [];
+  if (!v || excludedNames.has(indexKey(v))) return [];
   return PLACES.map((p) => ({
     p,
     rank:
@@ -126,12 +130,12 @@ function nearName(x, y) {
 }
 function lookup(q) {
   const point = pin(q);
-  if (point) return [point];
+  if (point) return [nearbyStop(point)].filter(Boolean);
   if (/^\s*\d+[.]?\d*\s*,/.test(q)) return [];
   const phrase = searchWords(q),
     v = indexKey(phrase),
     tokens = phrase.split(" ");
-  if (!v) return [];
+  if (!v || excludedNames.has(indexKey(v))) return [];
   const alias = nicknames.get(v),
     matches = [];
   for (const p of PLACES) {
@@ -164,7 +168,7 @@ function lookup(q) {
 }
 function resolveExact(v) {
   const label = nicknames.get(indexKey(searchWords(v)));
-  return pin(v) || lookup(v).find((p) => indexKey(p.name) === indexKey(searchWords(v)) || p.name === label);
+  return (pin(v) && nearbyStop(pin(v), 0.001)) || lookup(v).find((p) => indexKey(p.name) === indexKey(searchWords(v)) || p.name === label);
 }
 
 function forgetRecent(name) {

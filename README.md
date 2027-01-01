@@ -1,45 +1,30 @@
-# Travel Hub — Multimodal Journey Planner (Demo)
+# TravelHub
 
-**Status:** Working **single-file browser demo** (a compact preview of the broader Travel Hub V1.0 project). All schedules, operators, fares, and times are **simulated**, not real travel data.
+TravelHub helps you compare a journey in Vietnam across **public buses, intercity coaches and ride-hailing**. You can see how much the whole group would pay, how long the trip would take and where to change vehicles.
 
-## Run immediately
+## Open the app
 
-Open [index.html](./index.html) locally in Chrome/Edge, or host the repository as a static website. No installation, backend, keys, or database required.
+Download [index.html](./index.html) and open the saved file in a modern browser. The planner works offline without an account or installation. Use **VIE** for Vietnamese or **A+** for larger text.
 
-## What this repository currently demonstrates
+## Try a journey
 
-- Mobile-responsive journey search between sample locations in Vietnam.
-- Three transport modes: **public bus**, **ride-hailing estimates**, and **private intercity coach**.
-- A small directed transport network with scheduled departures and waiting times.
-- Constructing journeys of up to five segments, excluding missed scheduled connections.
-- Comparing and ranking journeys by cost, duration and preferred mode.
-- Simulating extra bus delay (+25 minutes), triggering recalculation.
-- Viewing step-by-step route details with transfer timing.
+1. Select **Plan my journey**. Enter **TP. Hồ Chí Minh** and **Đà Lạt** and select both suggestions.
+2. Set the departure to **08:30**. In **More options**, choose **2 passengers**. Keep the 900 m walking limit.
+3. Select **Find routes** and then **Cheapest**. Open the first option to see a bus, a coach and a final car ride.
+4. Check the bus departure, try two coach seats or enter a ride quote. **Start journey** opens the guide. Confirm each stop to move to the next leg.
 
-## Important scope note
+For a shorter comparison, try **Ga Biên Hòa** to **VGU Campus** for one person. Switch between **Fastest** and **Cheapest**, then reduce the walking limit to 300 m.
 
-This repository currently contains a **lightweight standalone demo**, rather than the complete multi-file Travel Hub V1.0 source package. Its data and route search are suitable for exploring the concept, **not for real-world navigation or booking**. It does not contain a live geographic map, payment, real authentication, operator integrations, or trained ML personalization.
+## What to expect
 
-## How to try it
+- **Where can I go?** lists destinations reachable from the chosen starting point under your current settings. Some searchable places have no connection in the sample network.
+- **Saved** keeps plans, trip history and demo confirmations in the current browser when local storage is available.
+- **Missed departure** lets you plan again from the transfer stop. Delays and changes of location are entered manually.
 
-1. Open the page.
-2. Select **Biên Hòa** → **District 1** to compare urban bus/ride combinations.
-3. Select **Biên Hòa** → **Đà Lạt Hotel** to see scheduled private coach + final-mile options.
-4. Change the departure time; test **Simulate +25 minute bus delay**.
-5. Change the preferred mode to see how preference affects ranking.
+This is a student prototype. Times, fares, seat maps and service choices are illustrative. Confirm actual services with the operator before travelling. TravelHub does not track GPS, reserve seats, dispatch drivers or process payments.
 
-## Product vision
+## Data and privacy
 
-Travel Hub is intended to be a **mobile-first multimodal journey planner** that generates feasible routes from A to B, including combinations of ride-hailing, public buses, and private intercity coaches. Later development may include a route visualization on real map tiles, a more rigorous time-aware routing engine, an optional user profile/history, accessible navigation support, and operator information.
+The optional **Search online** action sends the place query to [Photon](https://github.com/komoot/photon), which uses [OpenStreetMap](https://www.openstreetmap.org/copyright). Provider buttons open external sites. Trip details stay in the browser unless you copy or export them.
 
-## For Codex
-
-Start by auditing `index.html`, preserving working behavior. Before making major changes, create a normal source structure (`src/data.js`, `src/engine.js`, `src/ui.js`, `styles.css`) and add route-planning tests. Do not claim live or verified transport information. Use commits for each milestone.
-
-## Publishing
-
-The GitHub repository holds code; it is not automatically a hosted app. For a static preview, use GitHub Pages (Settings → Pages → Deploy from a branch → main / root) if your repository settings allow it, or import the repo into Vercel as a static project. No build step is needed for this standalone version.
-
-## License
-
-Student prototype, proof of concept only.
+The offline directory adapts Vietnamese localities from [GeoNames](https://www.geonames.org/) via [all-the-cities](https://github.com/zeke/all-the-cities) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with normalized names and added landmarks. Airport data comes from [airportsdata](https://pypi.org/project/airportsdata/20261207/). The HTML includes the airport data and Manrope font license notices.

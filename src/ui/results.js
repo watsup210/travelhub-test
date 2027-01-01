@@ -1,7 +1,7 @@
 import { state } from "../core/state.js";
 import { readyPair } from "./search.js";
 import { btn, modeIcon } from "./common.js";
-import { filterRoutes, plan, allRoutes, withinLimits } from "../core/planner.js";
+import { earliestLateArrival, filterRoutes, plan, allRoutes, withinLimits } from "../core/planner.js";
 import { summary } from "./pages.js";
 import { esc, money, fmt, clockDay, dur, inDay, clock, $ } from "../core/format.js";
 import { prefix } from "../trips/history.js";
@@ -156,11 +156,14 @@ function pageResults(compare = false) {
 function empty(withEdit = false) {
   const p = paths(),
     m = p.filter((path) => path.every((e) => e.mode === "Walk" || state.allowedModes.includes(e.mode)));
-  const possible = m
-    .map((path) => plan(path))
+  const candidates = m.map((path) => plan(path));
+  const possible = candidates
     .filter((r) => r && (!state.deadline || r.end + 1440 * (state.dayOffset || 0) <= inDay(state.deadline)));
   const other = allRoutes().length;
-  const reason = !p.length
+  const missed = !other && earliestLateArrival(candidates, state);
+  const reason = missed
+    ? "Earliest estimated arrival: " + clockDay(missed.end) + ". Late by " + missed.late + " min. Try leaving earlier or edit the arrival limit."
+    : !p.length
     ? "No matching route between these places."
     : !m.length
       ? "The selected modes do not connect these locations."

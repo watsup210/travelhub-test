@@ -12,6 +12,21 @@ function withinLimits(r) {
   );
 }
 
+// A late option is an explanation only. Never loosen the active search.
+export function earliestLateArrival(candidates, request) {
+  if (!request.deadline || request.timeMode !== "depart") return null;
+  const deadline = inDay(request.deadline);
+  let earliest = Infinity;
+  for (const trip of candidates) {
+    if (!trip || (request.maxWalk && trip.walk > request.maxWalk)) continue;
+    if (request.filter !== "All" && !trip.modes.includes(request.filter)) continue;
+    const end = trip.end + 1440 * (request.dayOffset || 0);
+    if (end <= deadline) return null;
+    earliest = Math.min(earliest, end);
+  }
+  return earliest === Infinity ? null : { end: earliest, late: earliest - deadline };
+}
+
 function plan(path, slot = state.slot, quotes = state.quotes, buses = state.buses) {
   // A selected bus is an absolute service minute, including previous/next day.
   // Only paths containing the selected directional edge qualify.

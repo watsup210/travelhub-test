@@ -28,7 +28,7 @@ async function exercise(url, width = 390) {
   await page.goto(url);
   const click = (s) => page.locator(s).first().click();
   const text = () => page.innerText("#view");
-  async function plan(mode, a, b, time = "08:30", people = 1) {
+  async function plan(mode, a, b, time = "08:30", people = 1, deadline = "") {
     await page.evaluate(() => localStorage.clear());
     await page.reload();
     await click(mode ? '[data-focus="' + mode + '"]' : "#homePlan");
@@ -40,9 +40,10 @@ async function exercise(url, width = 390) {
       await page.press(field, "Enter");
     }
     await page.fill("#time", time);
-    if (people > 1) {
+    if (people > 1 || deadline) {
       await click("#options summary");
       await page.selectOption("#people", String(people));
+      if (deadline) await page.fill("#latestArrival", deadline);
     }
     await click("#find");
   }
@@ -50,6 +51,12 @@ async function exercise(url, width = 390) {
     await click("[data-sort=Cheapest]");
     await click(".choice");
   }
+  await plan("", "ga bien hoa", "vgu", "08:30", 1, "10:00");
+  assert.match(await text(), /Earliest estimated arrival: 10:01. Late by 1 min/);
+  assert.equal(await page.locator(".choice").count(), 0);
+  await click(".langbtn");
+  await page.getByText(/trễ 1 phút/).waitFor();
+  await click(".langbtn");
   await plan("", "ga bien hoa", "vgu");
   await cheapest();
   assert.match(await text(), /28,000/);

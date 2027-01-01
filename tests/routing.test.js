@@ -1,7 +1,7 @@
 import test, { beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { state } from "../src/core/state.js";
-import { allRoutes } from "../src/core/planner.js";
+import { allRoutes, earliestLateArrival } from "../src/core/planner.js";
 const defaults = structuredClone(state);
 beforeEach(() =>
   Object.assign(state, defaults, {
@@ -53,4 +53,20 @@ test("two travellers share their last car after the coach", () => {
   );
   assert.equal(first.cost, 698000);
   assert.equal(first.duration, 771);
+});
+
+test("explain a missed deadline without adding a late trip to results", () => {
+  const options = allRoutes();
+  state.deadline = "10:00";
+  assert.deepEqual(earliestLateArrival(options, state), { end: 601, late: 1 });
+  assert.equal(allRoutes().length, 0);
+  state.deadline = "10:01";
+  assert.equal(earliestLateArrival(options, state), null);
+});
+
+test("no misleading arrival when the required mode or walking limit excludes it", () => {
+  const request = { timeMode: "depart", deadline: "23:50", filter: "Bus", maxWalk: 300 };
+  const bus = { end: 1450, walk: 300, modes: ["Bus"] };
+  assert.equal(earliestLateArrival([null, {...bus, walk: 301}, {...bus, modes: ["Ride"]}], request), null);
+  assert.deepEqual(earliestLateArrival([bus], request), {end: 1450, late: 20});
 });

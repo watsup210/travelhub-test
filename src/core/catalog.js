@@ -78,3 +78,20 @@ function addPrivatePoint(x) {
 myPins.forEach(addPrivatePoint);
 
 export { pin, PLACES, searchWords, indexKey, nicknames, canon, myPins, directory, addPrivatePoint };
+
+export const landmarks = [
+  "Hồ Gươm",
+  "Phố cổ Hội An",
+  "Chợ Bến Thành",
+  "Vịnh Hạ Long",
+  "Cầu Rồng",
+  "Đại Nội Huế",
+  "Hồ Xuân Hương",
+  "Chợ nổi Cái Răng",
+  "Tam Cốc",
+  "Tháp Bà Ponagar",
+  "Hồ Tây",
+  "Bến Bạch Đằng",
+  "Chợ Đông Ba",
+  "Thiền viện Trúc Lâm Đà Lạt",
+];

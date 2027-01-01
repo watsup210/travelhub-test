@@ -1,4 +1,4 @@
-import { state, CAMPUS, BEN_THANH } from "../core/state.js";
+import { state } from "../core/state.js";
 import { $, normalize, esc } from "../core/format.js";
 import {
   SEARCH_CACHE,
@@ -11,7 +11,7 @@ import {
   recentMatches,
   isChosen,
 } from "../core/search.js";
-import { PLACES } from "../core/catalog.js";
+import { PLACES, landmarks } from "../core/catalog.js";
 import { distanceKm } from "../core/routing.js";
 import { inspectBatch } from "./discovery.js";
 let lastOnlineLookup = 0;
@@ -144,30 +144,20 @@ function populateSuggest(id, key) {
     ? [...lookup(q), ...recentMatches(q)]
     : [
         ...recentMatches(""),
-        ...[
-          "Ga Biên Hòa",
-          CAMPUS,
-          "Sân bay Tân Sơn Nhất",
-          BEN_THANH,
-          "Hồ Gươm",
-          "Cầu Rồng",
-          "Bến xe Mỹ Đình",
-          "Bến xe Miền Đông Mới",
-        ]
-          .map((x) => PLACES.find((p) => p.name === x))
-          .filter(Boolean),
+        ...landmarks.map((name) => PLACES.find((p) => p.name === name)).filter(Boolean),
       ];
   if (!q && other === "a" && isChosen("a", state.a) && state.time && state.tripDate) {
-    const nearby = PLACES.filter((p) => p.name !== state.a)
-      .map((p) => [p, distanceKm(state.a, p.name)])
-      .sort((a, b) => a[1] - b[1])
-      .slice(0, 6);
     const picks = [];
-    inspectBatch(
-      state.aPlace,
-      nearby.map((x) => x[0]),
-      picks,
-    );
+    const featured = PLACES.filter((p) => landmarks.includes(p.name) && p.name !== state.a)
+      .sort((a, b) => distanceKm(state.a, a.name) - distanceKm(state.a, b.name));
+    inspectBatch(state.aPlace, featured, picks);
+    if (!picks.length) {
+      const nearby = PLACES.filter((p) => p.name !== state.a)
+        .map((p) => [p, distanceKm(state.a, p.name)])
+        .sort((a, b) => a[1] - b[1])
+        .slice(0, 6);
+      inspectBatch(state.aPlace, nearby.map((x) => x[0]), picks);
+    }
     list = picks.map((x) => x.point).slice(0, 4);
   }
   list = list

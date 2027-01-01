@@ -1,14 +1,5 @@
-import {
-  SAIGON_TERMINAL,
-  BINH_KHANH,
-  BIEN_HOA,
-  CAMPUS,
-  HCMC,
-  DALAT,
-  BEN_THANH,
-  state,
-  browserSaved,
-} from "../core/state.js";
+import { landmarks } from "../core/catalog.js";
+import { state, browserSaved } from "../core/state.js";
 import { progressBanner, sameTrip, stored, archive } from "../trips/history.js";
 import { cityArt, vehicleArt, modeIcon, btn } from "./common.js";
 import { navIcon, empty, timeline, tripBreakdown } from "./results.js";
@@ -24,14 +15,17 @@ import { calendarControl } from "../trips/calendar.js";
 import { bookingHistory, cancelledList } from "../trips/receipts.js";
 import { fieldLogUI } from "../trips/observations.js";
 const samples = [
-  [SAIGON_TERMINAL, BINH_KHANH],
-  [BIEN_HOA, CAMPUS],
-  [HCMC, DALAT],
-  [BIEN_HOA, DALAT],
-  [BEN_THANH, BINH_KHANH],
-  [HCMC, "Cần Thơ"],
-  ["Dĩ An", CAMPUS],
-  [HCMC, "Sân bay Tân Sơn Nhất"],
+  ["Hồ Gươm", "Hồ Tây"],
+  ["Cầu Rồng", "Phố cổ Hội An"],
+  ["Chợ Bến Thành", "Bến Bạch Đằng"],
+  ["Đại Nội Huế", "Chợ Đông Ba"],
+  ["TP. Hồ Chí Minh", "Hồ Xuân Hương"],
+  ["Hà Nội", "Vịnh Hạ Long"],
+  ["Cần Thơ", "Chợ nổi Cái Răng"],
+  ["Nha Trang", "Tháp Bà Ponagar"],
+  ["Đà Lạt", "Thiền viện Trúc Lâm Đà Lạt"],
+  ["Hà Nội", "Tam Cốc"],
+  ["Đà Nẵng", "Đại Nội Huế"],
 ];
 const picks = () =>
   samples
@@ -41,7 +35,7 @@ const picks = () =>
     )
     .join("");
 function pageHome() {
-  const suggestions = ["VGU Campus", "Ga Biên Hòa", "Hồ Gươm", "Cầu Rồng"];
+  const suggestions = landmarks.slice(0, 8);
   return (
     progressBanner() +
     '<div class="home-intro">' +

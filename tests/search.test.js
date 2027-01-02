@@ -4,7 +4,7 @@ import { lookup, resolveExact, fromPhoton } from "../src/core/search.js";
 import { PLACES } from "../src/core/catalog.js";
 
 test("all offline names resolve to their own record first", () => {
-  assert.equal(PLACES.length, 777);
+  assert.equal(PLACES.length, 946);
   for (const p of PLACES) assert.equal(lookup(p.name)[0], p, p.name);
 });
 test("Vietnamese spelling, aliases and airport codes", () => {

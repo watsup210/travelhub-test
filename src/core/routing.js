@@ -1,3 +1,4 @@
+import { busPaths } from "./transit.js";
 import { roadKey, savedRoad } from "./roads.js";
 import { findPlace, isOnline } from "./search.js";
 import { edges, hubs } from "./network.js";
@@ -76,6 +77,16 @@ function paths() {
   const id = JSON.stringify([state.a, state.b, points, state.allowedModes, road]);
   if (routeCache.graph?.id !== id) {
     let value = external ? [] : makePaths();
+    if (!external) {
+      const mapped = busPaths(state.a, state.b);
+      if (mapped.length) {
+        // Full trips on line 20 already exist in the multimodal graph.
+        const extra = mapped.filter(
+          (p) => p.length !== 1 || !value.some((v) => v.length === 1 && v[0].relation === p[0].relation),
+        );
+        value = extra.concat(value);
+      }
+    }
     if (road && road.km > 0 && road.min > 0 && road.source === "OSRM") {
       // A car profile cannot validate a motorbike route, bus service or walking link.
       value = value.filter((path) => !(path.length === 1 && path[0].name === "Car"));

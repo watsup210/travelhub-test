@@ -72,7 +72,15 @@ function pageResults(compare = false) {
     (state.people > 1 ? " Fares cover the entire group." : "") +
     "</p>" +
     '<div class="tools"><select class="pinput" aria-label="Filter by mode" id="modeFilter">' +
-    ["All", "Ride", "Bus", "Coach"]
+    [
+      "All",
+      "Ride",
+      "Bus",
+      "Coach",
+      ...["Bus 04", "Bus 20", "Bus 65", "Bus 152"].filter(
+        (name) => state.filter === name || allRoutes().some((r) => r.legs.some((e) => e.name === name)),
+      ),
+    ]
       .map((s) => '<option value="' + s + '">' + (s === "All" ? "All modes" : s) + "</option>")
       .join("") +
     "</select>" +
@@ -132,9 +140,30 @@ function pageResults(compare = false) {
         (r.transfers === 1 ? " transfer · " : " transfers · ") +
         r.walk +
         " m walking</small>" +
-        (r.legs[0].road ? '<div class="road-note">' + r.km.toFixed(1) +
-          ' km · OSRM · ' + esc(r.legs[0].road.date) + ' · No live traffic</div>' :
-          '<div class="road-note">' + r.km.toFixed(1) + ' km · Local estimates</div>') +
+        r.legs
+          .slice(1)
+          .map((leg, k) =>
+            leg.mode === "Bus" && r.legs[k].mode === "Bus"
+              ? '<div class="transfer-label">Change at ' +
+                esc(leg.from) +
+                " · " +
+                (leg.start - r.legs[k].end) +
+                " min</div>"
+              : "",
+          )
+          .join("") +
+        (r.legs[0].road
+          ? '<div class="road-note">' +
+            r.km.toFixed(1) +
+            " km · OSRM · " +
+            esc(r.legs[0].road.date) +
+            " · No live traffic</div>"
+          : '<div class="road-note">' +
+            r.km.toFixed(1) +
+            (r.legs.every((e) => e.relation)
+              ? " km · Mapped stops · Simulated times"
+              : " km · Local estimates") +
+            "</div>") +
         (state.people > 1 ? "<div>≈ " + money(r.cost / state.people) + " / person</div>" : "") +
         personalScores(r) +
         delta +
@@ -160,21 +189,26 @@ function empty(withEdit = false) {
   const p = paths(),
     m = p.filter((path) => path.every((e) => e.mode === "Walk" || state.allowedModes.includes(e.mode)));
   const candidates = m.map((path) => plan(path));
-  const possible = candidates
-    .filter((r) => r && (!state.deadline || r.end + 1440 * (state.dayOffset || 0) <= inDay(state.deadline)));
+  const possible = candidates.filter(
+    (r) => r && (!state.deadline || r.end + 1440 * (state.dayOffset || 0) <= inDay(state.deadline)),
+  );
   const other = allRoutes().length;
   const missed = !other && earliestLateArrival(candidates, state);
   const reason = missed
-    ? "Earliest estimated arrival: " + clockDay(missed.end) + ". Late by " + missed.late + " min. Try leaving earlier or edit the arrival limit."
+    ? "Earliest estimated arrival: " +
+      clockDay(missed.end) +
+      ". Late by " +
+      missed.late +
+      " min. Try leaving earlier or edit the arrival limit."
     : !p.length
-    ? "No matching route between these places."
-    : !m.length
-      ? "The selected modes do not connect these locations."
-      : !possible.length
-        ? "No departure fits your time, group size and preferences. Try a different time or change your filters."
-        : other
-          ? "Your filter hides other available options."
-          : "No route fits your walking limit.";
+      ? "No matching route between these places."
+      : !m.length
+        ? "The selected modes do not connect these locations."
+        : !possible.length
+          ? "No departure fits your time, group size and preferences. Try a different time or change your filters."
+          : other
+            ? "Your filter hides other available options."
+            : "No route fits your walking limit.";
   return (
     '<div role="status" class="pcard"><h2>No matching route</h2><p>' +
     reason +
@@ -263,7 +297,8 @@ function slots() {
   for (const path of paths()) {
     const c = path.find((e) => e.mode === "Coach");
     if (!c || !path.every((e) => e.mode === "Walk" || state.allowedModes.includes(e.mode))) continue;
-    if (state.filter !== "All" && !path.some((e) => e.mode === state.filter)) continue;
+    if (state.filter !== "All" && !path.some((e) => e.mode === state.filter || e.name === state.filter))
+      continue;
     for (const time of c.times) {
       const tag = c.name + " · " + clock(time);
       if (available.has(tag)) continue;

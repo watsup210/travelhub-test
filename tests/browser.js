@@ -250,7 +250,74 @@ async function testOnline(url) {
     await page.close();
   }
 }
+async function testBusTransfer(url) {
+  const page = await browser.newPage({
+    viewport: { width: 375, height: 812 },
+    timezoneId: "Asia/Ho_Chi_Minh",
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.setDefaultTimeout(5000);
+  const click = (s) => page.locator(s).first().click();
+  try {
+    await page.goto(url);
+    await click("[data-focus=Bus]");
+    await click(".bus-picker summary");
+    assert.equal(await page.locator("[data-pattern]").count(), 8);
+    await click("#tryChange");
+    await page.fill("#time", "08:30");
+    await click("#find");
+    assert.match(await page.innerText(".choice:has-text('Bus 65')"), /Change at Bến xe buýt Sài Gòn/);
+    await click(".choice:has-text('Bus 04')");
+    const guide = page.locator(".bus-change").first();
+    assert.match(await guide.innerText(), /Walk about 250 m/);
+    const link = new URL(await guide.locator("a[href*='dir/']").getAttribute("href"));
+    assert.equal(link.searchParams.get("travelmode"), "walking");
+    assert.notEqual(link.searchParams.get("origin"), link.searchParams.get("destination"));
+    await click(".stop-list summary");
+    assert.equal(await page.locator(".stop-list[open] li").count(), 33);
+    await click('[data-bus="0"]');
+    const before = await page.innerText("#busConnection");
+    await page.selectOption("#busRun", { index: 1 });
+    assert.notEqual(await page.innerText("#busConnection"), before);
+    await click("#pinLine");
+    assert.equal(await page.getAttribute("#pinLine", "aria-pressed"), "true");
+    await click("#busClose");
+    await click("#startTrip");
+    await click("#boarded");
+    const next = () => page.innerText(".stop-progress strong");
+    const first = await next();
+    await click('[data-move="1"]');
+    const second = await next();
+    assert.notEqual(first, second);
+    await page.reload();
+    await click("#resumeTrip");
+    assert.equal(await next(), second);
+    await click('[data-move="-1"]');
+    assert.equal(await next(), first);
+    await click(".stop-list summary");
+    await click('[data-at-stop="31"]');
+    assert.match(await page.innerText(".stop-progress"), /Get ready to get off/);
+    await click("#nextStep");
+    await click(".langbtn");
+    assert.match(await guide.innerText(), /Trạm đầu tiên sau khi lên xe/);
+    assert.ok(await page.locator("#view").evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+    await click(".langbtn");
+    await click("#missed");
+    assert.match(
+      await page.innerText("#view"),
+      /Missed departure at 09:55. Replanning from Trạm trung chuyển Hàm Nghi/,
+    );
+    assert.ok(await page.locator(".choice:has-text('Bus 20')").count());
+    assert.deepEqual(errors, []);
+    console.log("Bus transfer, stop progression, resumption and missed service passed:", url);
+  } finally {
+    await page.close();
+  }
+}
 try {
+  await testBusTransfer(pathToFileURL("index.html").href);
+  await testBusTransfer(origin);
   await testOnline(origin);
   await testOnline(pathToFileURL("index.html").href);
   await testLocation();

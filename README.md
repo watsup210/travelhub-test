@@ -24,6 +24,20 @@ Open [TravelHub locally](http://127.0.0.1:3000) and enable **Online suggestions 
 
 For a shorter comparison, try **Ga Biên Hòa** to **VGU Campus** for one person. Switch between **Fastest** and **Cheapest**, then reduce the walking limit to 300 m.
 
+## Change buses in Ho Chi Minh City
+
+Open **Bus → HCMC bus lines → Try a transfer**. Set **Depart at** to **08:30**, then select **Find routes**. Compare Bus 04 to Bus 20 at Hàm Nghi with Bus 65 to Bus 20 at Bến xe buýt Sài Gòn. Select a trip and expand **Route and stops** to see each platform in order. The transfer shows where to get off, the next boarding point, walking time, waiting time, direction and first stop on the new line.
+
+Select **Start journey** and **I’m on board**. Advance with **Passed this stop**, correct a step with **Previous stop**, or select **I’m here** from the list. At the transfer, confirm **I’m here · Next step**. If the bus has left, choose **Missed departure**. Progress is manual and can be resumed in the same browser.
+
+### Bus data
+
+Lines 04, 20, 65 and 152 cover both directions. The [bus dataset](./data/hcmc-bus.json) adapts [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via the [BBBike Saigon extract](https://download.bbbike.org/osm/bbbike/Saigon/) accessed on 1 January 2027. The adapted map database is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). It preserves relation and stop IDs. Shapes are simplified, stops ordered along the line and nearby platforms grouped into searchable stations. Compass qualifiers distinguish similar names by relative position. They are not official bay codes.
+
+The planner uses direct services or one change between these mapped lines. Changes require a shared platform or nearby platforms at Hàm Nghi or Bến xe buýt Sài Gòn. For different platforms the walking estimate uses 1.45 times the straight-line distance, rounded up to 10 m with a 20 m minimum. It allows 75 m per minute plus six minutes to change buses. Open a stop or **Walking directions** to send the selected platform coordinates to Google Maps for a separate check.
+
+Service windows are reference snapshots. The planner generates example departures, interpolates stop times by distance and estimates fares for the travel date. It does not check real-time arrivals, pedestrian access, detours or service interruptions. Consult the sources under each line and [MultiGo](https://multigo.golabs.vn/) before travel. Other bus corridors use the sample network.
+
 ## What to expect
 
 - **Where can I go?** lists destinations reachable from the chosen starting point under your current settings. Some searchable places have no connection in the sample network.
@@ -38,7 +52,7 @@ Tap an empty From or To field and allow browser location, or select **Use my loc
 
 ### Places
 
-The offline directory includes 777 searchable places. Pasted coordinates suggest a directory stop within 1 km. Known offshore and ferry-dependent destinations are excluded, but the directory cannot establish road access for every point.
+The offline directory includes 946 searchable places. Pasted coordinates suggest a directory stop within 1 km. Known offshore and ferry-dependent destinations are excluded, but the directory cannot establish road access for every point.
 
 **Search online** sends one query to [Photon](https://github.com/komoot/photon). With online suggestions enabled, typing at least three characters also sends the current search text after a pause. Choose an address to keep its original coordinates. Try *Thảo Cầm Viên Sài Gòn* and select the result on *Nguyễn Bỉnh Khiêm*. Choose *Ga Sài Gòn* as the destination. The available results depend on the provider.
 

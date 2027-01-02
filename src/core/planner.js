@@ -19,7 +19,12 @@ export function earliestLateArrival(candidates, request) {
   let earliest = Infinity;
   for (const trip of candidates) {
     if (!trip || (request.maxWalk && trip.walk > request.maxWalk)) continue;
-    if (request.filter !== "All" && !trip.modes.includes(request.filter)) continue;
+    if (
+      request.filter !== "All" &&
+      !trip.modes.includes(request.filter) &&
+      !trip.legs?.some((e) => e.name === request.filter)
+    )
+      continue;
     const end = trip.end + 1440 * (request.dayOffset || 0);
     if (end <= deadline) return null;
     earliest = Math.min(earliest, end);
@@ -78,7 +83,7 @@ function plan(path, slot = state.slot, quotes = state.quotes, buses = state.buse
     }
     if (start == null || start < -1440 + prep) return;
     const end = start + e.min;
-    if (e.name === "Bus 20" && coveredFare(changeDate(start))) e.cost = 0;
+    if (e.relation && coveredFare(changeDate(start))) e.cost = 0;
     legs[rev ? "unshift" : "push"]({ ...e, start, end, prep });
     cursor = rev ? start - prep : end;
   }
@@ -168,7 +173,10 @@ function calculateRoutes() {
     .sort((a, b) => compareJourneys(a, b, state));
 }
 function filterRoutes() {
-  return allRoutes().filter((r) => state.filter === "All" || r.modes.includes(state.filter));
+  return allRoutes().filter(
+    (r) =>
+      state.filter === "All" || r.modes.includes(state.filter) || r.legs.some((e) => e.name === state.filter),
+  );
 }
 
 export { filterRoutes, plan, allRoutes, withinLimits };

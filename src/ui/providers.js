@@ -21,7 +21,7 @@ function service(e) {
     return e.name;
   }
   if (e.mode === "Bus") {
-    if (e.name === "Bus 20") return "Bus 20 · Transport 26";
+    if (e.relation) return e.name;
     const n = [e.from, e.to].join(" ");
     const brand = /Hà Nội|Giáp Bát|Mỹ Đình|Hồ Gươm|Nội Bài/.test(n)
       ? "Transerco"

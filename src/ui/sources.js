@@ -1,6 +1,7 @@
+import { directionFor } from "../core/transit.js";
+import { clock, esc } from "../core/format.js";
 import { coveredFare } from "../core/pricing.js";
-import { changeDate, SAIGON_TERMINAL } from "../core/state.js";
-import { esc } from "../core/format.js";
+import { changeDate } from "../core/state.js";
 import references from "../../data/references.json" with { type: "json" };
 const { primary: ROUTE_SOURCES, additional: EXTRA_SOURCE } = references;
 const sourceNote =
@@ -20,16 +21,34 @@ const busEvidence = [
 ];
 
 function busReference(e) {
-  if (e.name !== "Bus 20") return "";
+  const line = directionFor(e);
+  if (!line) return "";
+  const evidence = [
+    ...busEvidence,
+    ["Line and platforms · OpenStreetMap", "https://www.openstreetmap.org/relation/" + line.relation],
+    ["Check current service · MultiGo", "https://multigo.golabs.vn/"],
+  ];
+  if (line.line !== "20")
+    evidence[0] = [
+      "Operating window · 2026",
+      "https://voh.com.vn/tin-tp-ho-chi-minh/tp-hcm-dieu-chinh-lo-trinh-6-tuyen-xe-buyt-tro-gia-tu-ngay-1-1-643431.html",
+    ];
   return (
-    '<aside class="service-facts"><b>Bus 20 · ' +
+    '<aside class="service-facts"><b>Full line · ' +
+    esc(e.name) +
+    " · " +
     (coveredFare(changeDate(e.start)) ? "Fare covered" : "Reference fare only") +
     "</b><p>" +
-    (e.from === SAIGON_TERMINAL ? "04:20 – 21:15" : "04:20 – 20:00") +
-    " · 16.93 km · 50 min</p><small>2025 operating window. Intermediate departures are simulated. Check before travel.</small><details><summary>Sources</summary>" +
-    busEvidence
+    (clock(line.first) + " – " + clock(line.last)) +
+    " · " +
+    line.km +
+    " km · ≈ " +
+    line.minutes +
+    " min</p><small>Terminal hours. Departures and stop times are simulated. Check signs at the stop.</small><details><summary>Sources</summary>" +
+    evidence
       .map(
-        ([text, url]) => '<a target="_blank" rel="noopener noreferrer" href="' + url + '">' + text + " ↗</a>",
+        ([text, url]) =>
+          '<a target="_blank" rel="noopener noreferrer" href="' + url + '">' + text + " ↗</a>",
       )
       .join("") +
     "</details></aside>"

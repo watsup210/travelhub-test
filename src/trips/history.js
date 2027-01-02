@@ -156,6 +156,7 @@ function progressEvents() {
   wire("previousStep", () => {
     if (state.step > 0) {
       run.boarded = null;
+      run.stopIndex = 0;
       state.step--;
       checkpoint();
       renderPage();
@@ -191,6 +192,7 @@ function nextLeg() {
   if (!r || state.step >= r.legs.length) return;
   if (!run || run.route !== r.id) startLog(r);
   run.boarded = null;
+  run.stopIndex = 0;
   state.step++;
   if (state.step === r.legs.length) {
     finishLog(r);

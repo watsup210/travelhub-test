@@ -1,3 +1,5 @@
+import { stopGuide, transferGuide } from "../ui/transit.js";
+import { pinnedSegment, stopsFor } from "../core/transit.js";
 import { read, write } from "../core/storage.js";
 import { edges } from "../core/network.js";
 import { service, eligible, rideBrand } from "../ui/providers.js";
@@ -17,10 +19,14 @@ import { saveCalendar } from "./calendar.js";
 import { bindLate } from "./guide.js";
 const lineStore = "travelhub-lines-v6";
 let lines = read(lineStore, [])
-  .map((x) => edges.find((e) => e.mode === "Bus" && e.from === x.from && e.to === x.to && e.name === x.name))
+  .map(
+    (x) =>
+      pinnedSegment(x.key) ||
+      edges.find((e) => e.mode === "Bus" && e.from === x.from && e.to === x.to && e.name === x.name),
+  )
   .filter(Boolean);
 function lineName(e) {
-  return e.name === "Bus 20" ? "Bus 20" : service(e).split(" · ")[0];
+  return e.relation ? e.name : service(e).split(" · ")[0];
 }
 function favoriteLines() {
   if (!lines.length) return "";
@@ -178,19 +184,19 @@ function showBus(i, trigger) {
           ? "Journey in progress. Use Missed departure to replan."
           : "No other departure fits this trip.") +
         "</p>") +
-    '<div id="busPreview" role="status"></div>' +
+    '<div id="busPreview" role="status"></div><div id="busConnection"></div>' +
     "<p>Only times that fit your journey and confirmed demos are shown. Schedules are simulated. No seat reservation is needed.</p>" +
     busReference(e) +
     '<button id="pinLine"></button><small role="status" id="pinStatus"></small></section>' +
     '<footer><button id="useBus"></button></footer></div>';
   function pinLabel() {
-    const on = lines.includes(edges[e.key]);
+    const on = lines.some((line) => line.key === e.key);
     $("pinLine").textContent = on ? "Unpin line" : "Pin this direction";
     $("pinLine").setAttribute("aria-pressed", on);
   }
   pinLabel();
   $("pinLine").onclick = () => {
-    const line = edges[e.key];
+    const line = lines.find((l) => l.key === e.key) || edges[e.key] || pinnedSegment(e.key);
     lines = lines.includes(line) ? lines.filter((x) => x !== line) : [line, ...lines];
     $("pinStatus").textContent = storeLines() ? "" : "Saved in this tab only";
     pinLabel();
@@ -226,6 +232,7 @@ function showBus(i, trigger) {
           " min to transfer</small>"
         : "") +
       (clock(b.start) === clock(e.times.at(-1)) ? "<small>Last bus of the day</small>" : "");
+    $("busConnection").innerHTML = transferGuide(trip, i - 1) + stopGuide(b) + transferGuide(trip, i);
     $("useBus").textContent = trip.id === r.id ? "Back to trip" : "Use this departure";
     $("useBus").onclick = () => {
       if (trip.id !== r.id && pick && !locked) {
@@ -247,7 +254,7 @@ function showBus(i, trigger) {
 function storeLines() {
   return write(
     lineStore,
-    lines.map(({ name, from, to }) => ({ name, from, to })),
+    lines.map(({ key, name, from, to }) => ({ key, name, from, to })),
   );
 }
 function wireTransit(root) {
@@ -258,7 +265,7 @@ function wireTransit(root) {
         const e = lines[+b.dataset.line];
         setSelectedPlace("a", findPlace(e.from));
         setSelectedPlace("b", findPlace(e.to));
-        chooseMode("Bus");
+        chooseMode(e.relation ? e.name : "Bus");
       }),
   );
   root.querySelectorAll("[data-unpin-line]").forEach(
@@ -281,15 +288,31 @@ function wireTransit(root) {
     state.seat = null;
     renderPage();
   });
+  root.querySelectorAll("[data-move],[data-at-stop]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        if (!run || run.boarded !== state.step) return;
+        const e = activeRoute().legs[state.step],
+          stops = stopsFor(e);
+        const cursor =
+          b.dataset.atStop != null ? Number(b.dataset.atStop) : (run.stopIndex || 0) + Number(b.dataset.move);
+        if (!Number.isInteger(cursor) || cursor < 0 || cursor >= stops.length - 1) return;
+        run.stopIndex = cursor;
+        checkpoint();
+        renderPage();
+        root.querySelector(".stop-progress")?.scrollIntoView({ block: "center" });
+      }),
+  );
   wire("boarded", () => {
     if (!run) return;
     run.boarded = run.boarded === state.step ? null : state.step;
+    run.stopIndex = 0;
     checkpoint();
     const y = root.scrollTop;
     renderPage();
     root.scrollTop = y;
     $("boarded").focus({ preventScroll: true });
-    $("boarded").scrollIntoView({ block: "nearest" });
+    (root.querySelector(".stop-progress") || $("boarded")).scrollIntoView({ block: "center" });
   });
   root.querySelectorAll("[data-calendar]").forEach((b) => (b.onclick = () => saveCalendar(activeRoute())));
   root.querySelectorAll("[data-alternate]").forEach(

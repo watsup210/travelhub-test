@@ -1,3 +1,4 @@
+import { stopGuide, transferGuide } from "./transit.js";
 import { findPlace, isOnline } from "../core/search.js";
 import { roadStops, landmarks } from "../core/catalog.js";
 import { state, browserSaved } from "../core/state.js";
@@ -152,6 +153,7 @@ function legText(e, i, r) {
     (e.name === "FUTA"
       ? '<p class="hint credits"><a href="https://futabus.vn/" target="_blank" rel="noopener noreferrer">FUTA ↗</a> · Reference fare · Simulated departure</p>'
       : "") +
+    stopGuide(e) +
     directions(e) +
     busReference(e) +
     legProvider(e, i, r) +
@@ -183,7 +185,7 @@ function pageDetail() {
     r.walk +
     " m</p>" +
     '<p class="hint">Estimated fares and times. Confirm availability with the operator.</p>' +
-    r.legs.map((e, i) => legText(e, i, r)).join("") +
+    r.legs.map((e, i) => legText(e, i, r) + transferGuide(r, i)).join("") +
     "</div>" +
     '<div class="btnrow">' +
     (r.coach
@@ -197,7 +199,7 @@ function pageDetail() {
     btn("Back", "backResults", "ghost small") +
     "</div>" +
     calendarControl(r) +
-    "<details><summary>Data and estimates</summary><p>Schedules, pickup points, connections and waiting times are simulated. Bus 20 and FUTA HCMC–Đà Lạt use reference fares and durations. Only the fare is referenced for FUTA HCMC–Cần Thơ. Kumho uses an older estimate. The same schedule applies daily. Ride fares use an HCMC model across all locations. Check actual services before traveling.</p>" +
+    "<details><summary>Data and estimates</summary><p>HCMC lines 04, 20, 65 and 152 use OpenStreetMap stops. Other bus stops are illustrative. Departures, connections and waits are simulated. FUTA HCMC–Đà Lạt uses a reference fare and duration. Only the fare is referenced for FUTA HCMC–Cần Thơ. Kumho uses an older estimate. The same schedule applies daily. Ride fares use an HCMC model across all locations. Check actual services before traveling.</p>" +
     sourceLink(r) +
     "</details>"
   );

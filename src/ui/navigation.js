@@ -495,7 +495,7 @@ function wirePage() {
           return;
         }
         state.allowedModes = active;
-        if (state.focusMode && !active.includes(state.focusMode)) {
+        if (state.focusMode && !active.includes(state.focusMode.split(" ")[0])) {
           state.focusMode = "";
           $("focusMode")?.remove();
         }

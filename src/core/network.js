@@ -1,3 +1,4 @@
+import { fullBus20 } from "./transit.js";
 import { estimatedGrabFare } from "./pricing.js";
 import routes from "../../data/routes.json" with { type: "json" };
 import schedules from "../../data/schedules.json" with { type: "json" };
@@ -12,6 +13,7 @@ const edges = routes.flatMap(
     ];
   },
 );
+for (const e of edges) if (e.name === "Bus 20") Object.assign(e, fullBus20(e.from));
 const hubs = [...new Set(edges.map((e) => e.from))];
 
 export { edges, hubs };

@@ -1,3 +1,4 @@
+import { busPlaces } from "./transit.js";
 import { EAST_TERMINAL } from "./state.js";
 import { normalize } from "./format.js";
 import { read } from "./storage.js";
@@ -24,11 +25,21 @@ const excluded = new Set([
   "Vườn quốc gia Cát Tiên",
 ]);
 const PLACES = locations.filter((p) => !excluded.has(p.name)).map((p) => ({ ...p }));
+for (const p of busPlaces()) {
+  const existing = PLACES.find((x) => x.name === p.name);
+  if (!existing) PLACES.push(p);
+  else {
+    existing.aliases += " " + p.aliases;
+    existing.detail = p.detail;
+    if (existing.name !== "Sân bay Tân Sơn Nhất")
+      Object.assign(existing, { lat: p.lat, lon: p.lon, source: p.source });
+  }
+}
 export const roadStops = new Map(PLACES.map((p) => [p.name, p]));
 export function nearbyStop(point, radius = 1) {
   let best;
   for (const p of roadStops.values()) {
-    const km = 111 * Math.hypot(p.lat - point.lat, (p.lon - point.lon) * Math.cos(p.lat * Math.PI / 180));
+    const km = 111 * Math.hypot(p.lat - point.lat, (p.lon - point.lon) * Math.cos((p.lat * Math.PI) / 180));
     if (km <= radius) {
       best = p;
       radius = km;

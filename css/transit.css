@@ -1,0 +1,241 @@
+.bus-picker,
+.stop-list {
+  margin: 12px 0;
+  font-size: 14px;
+  color: #154caa;
+}
+.bus-picker summary,
+.stop-list summary {
+  cursor: pointer;
+  font-weight: 750;
+  padding: 9px 0;
+}
+.bus-picker button,
+.stop-progress button,
+.stop-list button {
+  font: inherit;
+  font-size: 13px;
+  color: #164baf;
+  border: 0;
+  border-radius: 10px;
+  background: #eaf1ff;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+.bus-picker .line-options {
+  max-height: 235px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bus-picker .line-options button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  color: #112f4a;
+  background: white;
+  border-radius: 0;
+  border-bottom: 1px solid #e3eaf4;
+  padding: 10px 3px;
+}
+.line-options b {
+  padding: 5px;
+  background: #185acc;
+  color: white;
+  min-width: 42px;
+  text-align: center;
+  border-radius: 6px;
+}
+.bus-picker .line-options button:hover {
+  background: #f4f8ff;
+}
+.bus-picker .bus-example {
+  width: 100%;
+  font-weight: 750;
+  margin-top: 9px;
+}
+.stop-guide,
+.bus-change {
+  padding: 14px 0;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  color: #112d48;
+}
+.stop-guide a,
+.bus-change a {
+  color: #174fa9;
+  text-decoration: underline;
+  text-decoration-color: #abc4ea;
+  text-underline-offset: 3px;
+}
+.stop-guide .stop-ends {
+  margin-top: 5px;
+  font-size: 13px;
+}
+.stop-guide .stop-list {
+  margin-bottom: 0;
+  border-top: 1px solid #e5edf6;
+}
+.stop-list small,
+.bus-change small {
+  font-size: 12px;
+  display: block;
+  color: #485e77;
+  line-height: 1.5;
+}
+.stop-list ol {
+  list-style: none;
+  padding: 4px 0 2px;
+  margin: 8px 0 0;
+  max-height: 255px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.stop-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  color: #143451;
+  line-height: 1.45;
+  padding: 9px 3px;
+  font-size: 13px;
+}
+.stop-list time {
+  min-width: 46px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.stop-list li:before {
+  content: "";
+  position: absolute;
+  left: 46px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #a2c0f2;
+}
+.stop-list li:after {
+  content: "";
+  position: absolute;
+  left: 42px;
+  top: calc(50% - 5px);
+  width: 6px;
+  height: 6px;
+  background: white;
+  border: 2px solid #2566ce;
+  border-radius: 50%;
+  box-sizing: content-box;
+}
+.stop-list li:first-child:before {
+  top: 50%;
+}
+.stop-list li:last-child:before {
+  bottom: 50%;
+}
+.stop-list li[aria-current] {
+  background: #e3f6eb;
+}
+.stop-list li[aria-current]:after {
+  background: #078160;
+  border-color: #078160;
+}
+.stop-list li button {
+  margin-left: auto;
+  padding: 7px 6px;
+  flex-shrink: 0;
+}
+.stop-guide .bus-trace {
+  display: block;
+  width: 100%;
+  height: 155px;
+  background: #f4f8fc;
+  border-radius: 13px;
+  margin-bottom: 7px;
+}
+.stop-progress {
+  margin: 14px 0 4px;
+  border-radius: 12px;
+  background: #edf5ff;
+  padding: 14px;
+}
+.stop-progress small,
+.stop-progress span,
+.stop-progress strong {
+  display: block;
+}
+.stop-progress strong {
+  font-size: 19px;
+  line-height: 1.35;
+  margin: 4px 0;
+}
+.stop-progress button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.stop-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.stop-actions button {
+  flex: 1;
+  background: #fff;
+  padding: 8px 4px;
+  min-height: 40px;
+}
+.stop-actions [data-move="1"] {
+  color: white;
+  background: #175ad0;
+}
+.bus-change {
+  background: #eef5ff;
+  border-left: 3px solid #2165dd;
+  padding: 14px;
+  border-radius: 0 14px 14px 0;
+  margin: 14px 0;
+}
+.bus-change .change-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+  color: #154999;
+  margin-bottom: 10px;
+}
+.change-top span {
+  font-size: 12px;
+  font-weight: 700;
+}
+.change-row {
+  display: grid;
+  grid-template-columns: 47px 1fr;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 5px 0;
+}
+.change-row time {
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.bus-change small {
+  margin-top: 6px;
+}
+.bus-change .tight {
+  color: #894100;
+  font-weight: bold;
+}
+.transfer-label {
+  font-size: 13px;
+  color: #174fa9;
+  margin-top: 7px;
+  font-weight: 700;
+}
+#view .bus-change a,
+#view .stop-guide a {
+  overflow-wrap: anywhere;
+}

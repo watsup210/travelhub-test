@@ -1,3 +1,5 @@
+import { stopsFor } from "../core/transit.js";
+import { stopGuide, transferGuide } from "../ui/transit.js";
 import { $, clockDay, esc, clock, dur, money } from "../core/format.js";
 import { activeRoute, wire, go, renderPage } from "../ui/navigation.js";
 import { state, changeDate } from "../core/state.js";
@@ -199,6 +201,35 @@ function bindDetour() {
   });
 }
 
+function mappedInstructions(e, r) {
+  const riding = run?.boarded === state.step;
+  const stops = stopsFor(e);
+  const before = stops.at(-2);
+  return (
+    '<div class="pcard"><div class="section-kicker">' +
+    clockDay(e.start) +
+    " → " +
+    clockDay(e.end) +
+    " · " +
+    money(e.cost) +
+    "</div>" +
+    stopGuide(e, riding ? run.stopIndex || 0 : 0, riding) +
+    (stops.length > 2
+      ? '<p class="hint">Prepare to get off after <b>' + esc(before.name) + "</b>.</p>"
+      : "") +
+    "<b>Get off at " +
+    esc(stops.at(-1).name) +
+    "</b>" +
+    (r.legs[state.step + 1] && r.legs[state.step + 1].mode !== "Bus"
+      ? "<p>Next · " +
+        esc(service(r.legs[state.step + 1])) +
+        " · " +
+        clockDay(r.legs[state.step + 1].start) +
+        "</p>"
+      : "") +
+    "</div>"
+  );
+}
 function instructions(e, r) {
   const next = r.legs[state.step + 1];
   const action = {
@@ -293,8 +324,10 @@ function pageLive() {
     '%"></div></div>' +
     (e
       ? (memoryOnly ? '<p class="hint">Progress is available in this tab only.</p>' : "") +
-        guideClock(r, e) +
-        instructions(e, r) +
+        (e.relation ? "" : guideClock(r, e)) +
+        (state.step > 0 && run?.boarded !== state.step ? transferGuide(r, state.step - 1) : "") +
+        (e.relation ? mappedInstructions(e, r) : instructions(e, r)) +
+        transferGuide(r, state.step) +
         busReference(e) +
         (e.mode === "Bus" ? busButton(e, state.step) : bookingButton(e, state.step)) +
         boardingAction(r, e) +

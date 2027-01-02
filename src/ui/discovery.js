@@ -90,7 +90,7 @@ function showReachable() {
   const found = discoveryCache?.key === cacheKey ? discoveryCache.items : [];
   let index = 0,
     limit = 12,
-    kind = state.focusMode?.toLowerCase() || "All";
+    kind = state.focusMode?.split(" ")[0].toLowerCase() || "All";
   const choices = $("reachableList"),
     status = $("reachableStatus");
   $("reachableOrigin").textContent =

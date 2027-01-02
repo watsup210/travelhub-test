@@ -3,8 +3,14 @@ import { $ } from "../core/format.js";
 import PAIRS from "../../data/vietnamese.json" with { type: "json" };
 function setupLanguage() {
   const RULES = [
-    [/Earliest estimated arrival: (.+?)\. Late by (\d+) min\. Try leaving earlier or edit the arrival limit\./g,
-      "Dự kiến đến sớm nhất lúc $1, trễ $2 phút. Hãy thử đi sớm hơn hoặc đổi hạn đến."],
+    [/Includes 6 min for transfers\./g, "Đã tính 6 phút dự phòng để đổi xe."],
+    [/(\d+) stops? remaining/g, "Còn $1 trạm"],
+    [/(\d+) stops? to ride/g, "Đi $1 trạm"],
+    [/Bus (04|65|152)\b/g, "Tuyến $1"],
+    [
+      /Earliest estimated arrival: (.+?)\. Late by (\d+) min\. Try leaving earlier or edit the arrival limit\./g,
+      "Dự kiến đến sớm nhất lúc $1, trễ $2 phút. Hãy thử đi sớm hơn hoặc đổi hạn đến.",
+    ],
     [/(\d+) h (\d+) min/g, "$1 giờ $2 phút"],
     [/(\d+) h\b(?! \d)/g, "$1 giờ"],
     [/(\d+) min travel/g, "$1 phút di chuyển"],

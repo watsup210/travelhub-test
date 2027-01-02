@@ -1,3 +1,4 @@
+import { routePicker, bindPicker } from "./transit.js";
 import { locate } from "./location.js";
 import { state, persist } from "../core/state.js";
 import { go, renderPage, wire } from "./navigation.js";
@@ -21,7 +22,8 @@ import {
 } from "./suggestions.js";
 import { distanceKm } from "../core/routing.js";
 function chooseMode(name) {
-  if (!state.allowedModes.includes(name)) state.allowedModes = [...state.allowedModes, name];
+  const mode = name.split(" ")[0];
+  if (!state.allowedModes.includes(mode)) state.allowedModes = [...state.allowedModes, mode];
   go("search");
   state.focusMode = name;
   renderPage();
@@ -54,6 +56,7 @@ function pageSearch() {
   return (
     "<h1>Plan a journey</h1>" +
     focusControl() +
+    routePicker() +
     '<label class="online-option"><input type="checkbox" id="useOnline" ' +
     (state.online ? "checked" : "") +
     ">Online suggestions and car routes</label>" +
@@ -151,7 +154,8 @@ async function submitJourney() {
   const points = roadKey(state.aPlace, state.bPlace);
   let road = state.road?.points === points ? state.road : savedRoad(points);
   let notice = "";
-  const transitOnly = ["Bus", "Coach"].includes(state.focusMode) || !state.allowedModes.includes("Ride");
+  const transitOnly =
+    state.focusMode?.startsWith("Bus") || state.focusMode === "Coach" || !state.allowedModes.includes("Ride");
   if (external && transitOnly) return showSearchError("Enable rides or choose directory stops for transit.");
   if (state.online && !transitOnly) {
     const button = $("find");
@@ -205,6 +209,15 @@ async function submitJourney() {
 
 function wireSearch() {
   wire("find", submitJourney);
+  bindPicker((a, b, line) => {
+    cancelLookup();
+    setSelectedPlace("a", findPlace(a));
+    setSelectedPlace("b", findPlace(b));
+    if (!state.allowedModes.includes("Bus")) state.allowedModes = [...state.allowedModes, "Bus"];
+    state.focusMode = line ? "Bus " + line : "Bus";
+    state.searchMsg = "";
+    renderPage();
+  });
   const online = $("useOnline");
   if (online)
     online.onchange = () => {

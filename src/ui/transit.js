@@ -1,3 +1,4 @@
+import { directoryPanel, bindDirectory } from "./national.js";
 import { directions, directionFor, stopsFor } from "../core/transit.js";
 import { clockDay, esc, $, clock } from "../core/format.js";
 
@@ -227,10 +228,11 @@ export function routePicker() {
       )
       .join("") +
     "</div>" +
-    '<button class="bus-example" type="button" id="tryChange">Try a transfer · An Sương → Bình Khánh</button></details>'
+    '<button class="bus-example" type="button" id="tryChange">Try a transfer · An Sương → Bình Khánh</button></details>' + directoryPanel()
   );
 }
 export function bindPicker(selectPair) {
+  bindDirectory(selectPair);
   document.querySelectorAll("[data-pattern]").forEach(
     (b) =>
       (b.onclick = () => {

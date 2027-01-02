@@ -239,3 +239,14 @@
 #view .stop-guide a {
   overflow-wrap: anywhere;
 }
+.vn-lines {border-top:1px solid #dfe8f5;padding-top:5px}
+.vn-lines p,.vn-lines small {color:#485e77;font-size:13px;line-height:1.5}
+.vn-lines small {display:block;margin-top:4px}
+.vn-lines .pinput {margin:4px 0;width:100%}
+.vn-lines a {display:inline-block;font-size:13px;color:#164eaf;margin:9px 0}
+.vn-lines ol {max-height:310px;overflow:auto;overscroll-behavior:contain;padding-left:28px}
+.vn-lines li {border-bottom:1px solid #dfe8f5;padding-bottom:6px}
+.vn-lines li button {text-align:left;margin:3px 0;width:100%}
+.vn-lines .vn-title {display:flex;gap:10px;font-weight:bold;line-height:1.45;margin-top:12px}
+.vn-lines button {overflow-wrap:anywhere}
+#vnBack,#vnPlan {display:block;margin-top:10px}

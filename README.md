@@ -69,3 +69,11 @@ Online place search and road routing use [© OpenStreetMap contributors](https:/
 When you open **Check directions in Google Maps**, the two car-leg coordinates are passed to Google Maps, which computes its own route. Provider buttons open external sites. Recent searches and saved journeys may include selected addresses and coordinates in browser storage.
 
 The offline directory adapts Vietnamese localities from [GeoNames](https://www.geonames.org/) via [all-the-cities](https://github.com/zeke/all-the-cities) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with normalized names and added landmarks. Airport data comes from [airportsdata](https://pypi.org/project/airportsdata/20261207/). The HTML includes the airport data and Manrope font license notices.
+
+### Vietnam bus directory
+
+Open **Bus → Vietnam bus directory** to search by network, line number, operator or stop. Select a direction to inspect mapped stops and other routes sharing the same OpenStreetMap node. Links open the route on OpenStreetMap or a stop on Google Maps. Shared stops do not guarantee a timed connection or boarding permission. Only the four detailed HCMC lines link directly into the journey planner.
+
+The [directory](data/vietnam-buses.json) adapts [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) from the [Geofabrik Vietnam extract](https://download.geofabrik.de/asia/vietnam.html) dated 1 January 2027. It contains all 933 relations tagged route=bus in this snapshot, including directions and variants. This is a community inventory, with no guarantee of national completeness or active service. The 903 entries with at least two mapped stop nodes may still contain gaps or ordering errors.
+
+Each route stores its relation ID, network label, reference, name, operator and ordered stop node IDs. Stop records hold the name, latitude and longitude. Network labels are simplified for search. The index uses tagged platform and stop nodes, excluding unlabelled roles and non-node features.

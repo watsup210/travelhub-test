@@ -1,3 +1,4 @@
+import { busCards } from "./national.js";
 import { state } from "../core/state.js";
 import { readyPair } from "./search.js";
 import { btn, modeIcon } from "./common.js";
@@ -42,8 +43,11 @@ function pageResults(compare = false) {
         ? "Earliest arrival first."
         : "Latest departure that meets your arrival time.",
   }[state.sort];
+  const guide = compare ? "" : busCards(full.some((r) => r.legs.every((l) => l.relation)));
+  const onlyGuide = guide && !full.length;
   const head =
-    '<div class="section-kicker">Estimated fares and travel times</div><div class="titlepair"><h1>' +
+    (onlyGuide ? "" : '<div class="section-kicker">Estimated fares and travel times</div>') +
+    '<div class="titlepair"><h1>' +
     (compare ? "Compare" : "Pick a route") +
     "</h1>" +
     btn("Edit", "editAB", "ghost small") +
@@ -59,18 +63,26 @@ function pageResults(compare = false) {
           : "") +
         "</div>"
       : "") +
-    '<div class="tabs">' +
-    ["Balanced", "Cheapest", "Fastest"]
-      .map(
-        (s) =>
-          '<button data-sort="' + s + '" class="' + (state.sort === s ? "on" : "") + '">' + s + "</button>",
-      )
-      .join("") +
-    "</div>" +
-    '<p class="hint">' +
-    note +
-    (state.people > 1 ? " Fares cover the entire group." : "") +
-    "</p>" +
+    (onlyGuide
+      ? ""
+      : '<div class="tabs">' +
+        ["Balanced", "Cheapest", "Fastest"]
+          .map(
+            (s) =>
+              '<button data-sort="' +
+              s +
+              '" class="' +
+              (state.sort === s ? "on" : "") +
+              '">' +
+              s +
+              "</button>",
+          )
+          .join("") +
+        "</div>" +
+        '<p class="hint">' +
+        note +
+        (state.people > 1 ? " Fares cover the entire group." : "") +
+        "</p>") +
     '<div class="tools"><select class="pinput" aria-label="Filter by mode" id="modeFilter">' +
     [
       "All",
@@ -90,11 +102,12 @@ function pageResults(compare = false) {
         ? btn("Compare", "toCompare", "ghost small")
         : "") +
     "</div>" +
+    guide +
     busSelectionNotice() +
     slots() +
     providerTools(full) +
     choiceReasons(full);
-  if (!full.length) return head + empty(true);
+  if (!full.length) return guide ? head : head + empty(true);
   const first = routes[0];
   const signed = (n, unit) => (n > 0 ? "+" : "") + fmt(n) + " " + unit;
   const cards = routes

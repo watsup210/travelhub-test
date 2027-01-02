@@ -26,7 +26,7 @@ For a shorter comparison, try **Ga Biên Hòa** to **VGU Campus** for one person
 
 ## Change buses in Ho Chi Minh City
 
-Open **Bus → HCMC bus lines → Try a transfer**. Set **Depart at** to **08:30**, then select **Find routes**. Compare Bus 04 to Bus 20 at Hàm Nghi with Bus 65 to Bus 20 at Bến xe buýt Sài Gòn. Select a trip and expand **Route and stops** to see each platform in order. The transfer shows where to get off, the next boarding point, walking time, waiting time, direction and first stop on the new line.
+Choose **Bus** and enter **Bến xe An Sương** and **Bến xe buýt Bình Khánh**. Set **Depart at** to **08:30**, then select **Find routes**. Compare Bus 04 to Bus 20 at Hàm Nghi with Bus 65 to Bus 20 at Bến xe buýt Sài Gòn. Select a trip and expand **Route and stops** to see each platform in order. The transfer shows where to get off, the next boarding point, walking time, waiting time, direction and first stop on the new line.
 
 Select **Start journey** and **I’m on board**. Advance with **Passed this stop**, correct a step with **Previous stop**, or select **I’m here** from the list. At the transfer, confirm **I’m here · Next step**. If the bus has left, choose **Missed departure**. Progress is manual and can be resumed in the same browser.
 
@@ -70,9 +70,11 @@ When you open **Check directions in Google Maps**, the two car-leg coordinates a
 
 The offline directory adapts Vietnamese localities from [GeoNames](https://www.geonames.org/) via [all-the-cities](https://github.com/zeke/all-the-cities) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with normalized names and added landmarks. Airport data comes from [airportsdata](https://pypi.org/project/airportsdata/20261207/). The HTML includes the airport data and Manrope font license notices.
 
-### Vietnam bus directory
+### Bus directions across Vietnam
 
-Open **Bus → Vietnam bus directory** to search by network, line number, operator or stop. Select a direction to inspect mapped stops and other routes sharing the same OpenStreetMap node. Links open the route on OpenStreetMap or a stop on Google Maps. Shared stops do not guarantee a timed connection or boarding permission. Only the four detailed HCMC lines link directly into the journey planner.
+Choose **Bus**, enter **Ngã tư Cầu Hóa An** and **Công viên Biên Hùng**, then select **Find routes**. Open Bus 02 and select **Start guide** to follow the stops manually. The guide also appears when filtering results by Bus. It uses the selected coordinates to find nearby boarding points and searches forward for direct trips or a single change at a shared stop ID. The planner estimates walking as 1.35 times straight-line distance rounded up to 10 metres, subject to the selected total limit and a 1.2 km cap at each end. It excludes the Phú Quốc network, gaps over 3 km and excessive detours.
+
+These are map suggestions. No departure, fare or transfer is guaranteed. The four detailed HCMC lines retain their separate timetable simulation. Maps links send stop or walking endpoint coordinates to Google when opened.
 
 The [directory](data/vietnam-buses.json) adapts [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) from the [Geofabrik Vietnam extract](https://download.geofabrik.de/asia/vietnam.html) dated 1 January 2027. It contains all 933 relations tagged route=bus in this snapshot, including directions and variants. This is a community inventory, with no guarantee of national completeness or active service. The 903 entries with at least two mapped stop nodes may still contain gaps or ordering errors.
 

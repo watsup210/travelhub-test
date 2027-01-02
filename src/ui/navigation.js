@@ -1,3 +1,4 @@
+import {bindGuides} from "./national.js";
 import { filterRoutes } from "../core/planner.js";
 import { state, persist, browserSaved, changeDate } from "../core/state.js";
 import { $, clock } from "../core/format.js";
@@ -273,6 +274,7 @@ function wirePage() {
         renderPage();
       }),
   );
+  bindGuides();
   let mode = $("modeFilter");
   if (mode) {
     mode.value = state.filter;

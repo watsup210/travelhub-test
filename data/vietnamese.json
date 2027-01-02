@@ -1,4 +1,5 @@
 [
+  ["Bus directions","Hướng dẫn đi xe buýt"],["Direct bus","Xe buýt đi thẳng"],["Start guide","Bắt đầu hướng dẫn"],["Map only · Times and fares unavailable. Check service and stop order before travel.","Theo bản đồ · Chưa có giờ xe và giá vé. Hãy kiểm tra hoạt động của tuyến và thứ tự trạm trước khi đi."],
   ["Vietnam bus directory", "Tra cứu xe buýt Việt Nam"],
   ["Routes by direction from OpenStreetMap. Coverage and stop order may be incomplete. Check service before travel.", "Dữ liệu từng chiều từ OpenStreetMap có thể thiếu tuyến hoặc sai thứ tự trạm. Hãy kiểm tra trước khi đi."],
   ["All networks", "Tất cả mạng lưới"],

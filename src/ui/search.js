@@ -1,4 +1,3 @@
-import { routePicker, bindPicker } from "./transit.js";
 import { locate } from "./location.js";
 import { state, persist } from "../core/state.js";
 import { go, renderPage, wire } from "./navigation.js";
@@ -56,7 +55,6 @@ function pageSearch() {
   return (
     "<h1>Plan a journey</h1>" +
     focusControl() +
-    routePicker() +
     '<label class="online-option"><input type="checkbox" id="useOnline" ' +
     (state.online ? "checked" : "") +
     ">Online suggestions and car routes</label>" +
@@ -156,7 +154,8 @@ async function submitJourney() {
   let notice = "";
   const transitOnly =
     state.focusMode?.startsWith("Bus") || state.focusMode === "Coach" || !state.allowedModes.includes("Ride");
-  if (external && transitOnly) return showSearchError("Enable rides or choose directory stops for transit.");
+  if (external && transitOnly && (!state.allowedModes.includes("Bus") || state.focusMode === "Coach"))
+    return showSearchError("Enable rides or choose directory stops for transit.");
   if (state.online && !transitOnly) {
     const button = $("find");
     if (!button || button.disabled) return;
@@ -192,7 +191,7 @@ async function submitJourney() {
         "Road service unavailable. Retry or choose directory stops. Your selections are kept.",
       );
   }
-  if (external && !road)
+  if (external && !road && !transitOnly)
     return showSearchError("Enable online suggestions and car routes to check this address.");
   resetTrip();
   state.road = road || null;
@@ -209,15 +208,6 @@ async function submitJourney() {
 
 function wireSearch() {
   wire("find", submitJourney);
-  bindPicker((a, b, line) => {
-    cancelLookup();
-    setSelectedPlace("a", findPlace(a));
-    setSelectedPlace("b", findPlace(b));
-    if (!state.allowedModes.includes("Bus")) state.allowedModes = [...state.allowedModes, "Bus"];
-    state.focusMode = line ? "Bus " + line : "Bus";
-    state.searchMsg = "";
-    renderPage();
-  });
   const online = $("useOnline");
   if (online)
     online.onchange = () => {

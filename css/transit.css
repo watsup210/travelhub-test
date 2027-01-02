@@ -1,16 +1,13 @@
-.bus-picker,
 .stop-list {
   margin: 12px 0;
   font-size: 14px;
   color: #154caa;
 }
-.bus-picker summary,
 .stop-list summary {
   cursor: pointer;
   font-weight: 750;
   padding: 9px 0;
 }
-.bus-picker button,
 .stop-progress button,
 .stop-list button {
   font: inherit;
@@ -21,39 +18,6 @@
   background: #eaf1ff;
   padding: 9px 12px;
   cursor: pointer;
-}
-.bus-picker .line-options {
-  max-height: 235px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.bus-picker .line-options button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  text-align: left;
-  color: #112f4a;
-  background: white;
-  border-radius: 0;
-  border-bottom: 1px solid #e3eaf4;
-  padding: 10px 3px;
-}
-.line-options b {
-  padding: 5px;
-  background: #185acc;
-  color: white;
-  min-width: 42px;
-  text-align: center;
-  border-radius: 6px;
-}
-.bus-picker .line-options button:hover {
-  background: #f4f8ff;
-}
-.bus-picker .bus-example {
-  width: 100%;
-  font-weight: 750;
-  margin-top: 9px;
 }
 .stop-guide,
 .bus-change {
@@ -239,14 +203,60 @@
 #view .stop-guide a {
   overflow-wrap: anywhere;
 }
-.vn-lines {border-top:1px solid #dfe8f5;padding-top:5px}
-.vn-lines p,.vn-lines small {color:#485e77;font-size:13px;line-height:1.5}
-.vn-lines small {display:block;margin-top:4px}
-.vn-lines .pinput {margin:4px 0;width:100%}
-.vn-lines a {display:inline-block;font-size:13px;color:#164eaf;margin:9px 0}
-.vn-lines ol {max-height:310px;overflow:auto;overscroll-behavior:contain;padding-left:28px}
-.vn-lines li {border-bottom:1px solid #dfe8f5;padding-bottom:6px}
-.vn-lines li button {text-align:left;margin:3px 0;width:100%}
-.vn-lines .vn-title {display:flex;gap:10px;font-weight:bold;line-height:1.45;margin-top:12px}
-.vn-lines button {overflow-wrap:anywhere}
-#vnBack,#vnPlan {display:block;margin-top:10px}
+.bus-plan {
+  margin: 16px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.bus-plan h2 {
+  margin-bottom: 4px;
+}
+.bus-plan > details {
+  border: 1px solid #c6d9f6;
+  border-radius: 16px;
+  margin: 10px 0;
+  padding: 14px;
+}
+.bus-plan summary {
+  cursor: pointer;
+  color: #164eb4;
+  font-weight: 750;
+}
+.bus-plan small {
+  display: block;
+  color: #536780;
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 5px;
+}
+.bus-plan article {
+  border-left: 3px solid #2863ed;
+  padding: 12px;
+  background: #f1f6ff;
+  margin: 14px 0;
+  border-radius: 0 12px 12px 0;
+}
+.bus-plan ol {
+  max-height: 235px;
+  overflow: auto;
+  padding-left: 25px;
+}
+.bus-plan li {
+  padding: 6px 0;
+}
+.bus-plan a {
+  color: #174fa9;
+}
+.bus-plan > a {
+  font-size: 11px;
+}
+.bus-plan .stop-actions button {
+  background: #1956c9;
+  color: white;
+  border-radius: 10px;
+  border: 0;
+}
+.bus-plan button:disabled {
+  opacity: 0.5;
+}

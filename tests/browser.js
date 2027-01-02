@@ -262,9 +262,11 @@ async function testBusTransfer(url) {
   try {
     await page.goto(url);
     await click("[data-focus=Bus]");
-    await click(".bus-picker summary");
-    assert.equal(await page.locator("[data-pattern]").count(), 8);
-    await click("#tryChange");
+    assert.equal(await page.locator(".bus-picker").count(), 0);
+    await page.fill("#fieldA", "Bến xe An Sương");
+    await page.press("#fieldA", "Enter");
+    await page.fill("#fieldB", "Bến xe buýt Bình Khánh");
+    await page.press("#fieldB", "Enter");
     await page.fill("#time", "08:30");
     await click("#find");
     assert.match(await page.innerText(".choice:has-text('Bus 65')"), /Change at Bến xe buýt Sài Gòn/);

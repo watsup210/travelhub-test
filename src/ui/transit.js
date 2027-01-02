@@ -1,4 +1,3 @@
-import { directoryPanel, bindDirectory } from "./national.js";
 import { directions, directionFor, stopsFor } from "../core/transit.js";
 import { clockDay, esc, $, clock } from "../core/format.js";
 
@@ -207,39 +206,4 @@ export function transferGuide(r, i) {
       : "Demo connection. Exact boarding locations are unavailable.") +
     "</small></aside>"
   );
-}
-
-export function routePicker() {
-  return (
-    '<details class="bus-picker"><summary>HCMC bus lines · 04, 20, 65, 152</summary>' +
-    '<div class="line-options">' +
-    directions
-      .map(
-        (d, i) =>
-          '<button data-pattern="' +
-          i +
-          '" type="button"><b>' +
-          d.line +
-          "</b><span>" +
-          esc(d.stops[0].station) +
-          " → " +
-          esc(d.stops.at(-1).station) +
-          "</span></button>",
-      )
-      .join("") +
-    "</div>" +
-    '<button class="bus-example" type="button" id="tryChange">Try a transfer · An Sương → Bình Khánh</button></details>' + directoryPanel()
-  );
-}
-export function bindPicker(selectPair) {
-  bindDirectory(selectPair);
-  document.querySelectorAll("[data-pattern]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        const d = directions[+b.dataset.pattern];
-        selectPair(d.stops[0].station, d.stops.at(-1).station, d.line);
-      }),
-  );
-  if ($("tryChange"))
-    $("tryChange").onclick = () => selectPair("Bến xe An Sương", "Bến xe buýt Bình Khánh", "");
 }

@@ -1,3 +1,4 @@
+import { busPoint, busMatches } from "../ui/national.js";
 import { state } from "./state.js";
 import {
   excludedNames,
@@ -44,7 +45,9 @@ function isChosen(key, value) {
   const p = state[key + "Place"];
   return !!(
     p &&
-    (isOnline(p) || PLACES.some((t) => t.name === p.name && t.lat === p.lat && t.lon === p.lon)) &&
+    (busPoint(p) ||
+      isOnline(p) ||
+      PLACES.some((t) => t.name === p.name && t.lat === p.lat && t.lon === p.lon)) &&
     normalize(p.name) === normalize(value)
   );
 }
@@ -192,9 +195,19 @@ function lookup(q) {
     if (rank < 12) matches.push([rank, p]);
   }
   if (!matches.length) for (const p of PLACES) if (nearName(v, p.keys[0])) matches.push([10, p]);
-  return matches
+  const local = matches
     .sort((a, b) => a[0] - b[0])
     .map((x) => x[1])
+    .slice(0, 12);
+  const extra = busMatches(q);
+  return [
+    ...local.filter((p) => normalize(p.name) === normalize(q)),
+    ...extra.filter((p) => p.rank === 0),
+    ...local.slice(0, 5),
+    ...extra,
+    ...local,
+  ]
+    .filter((p, i, a) => a.findIndex((x) => x.name === p.name) === i)
     .slice(0, 12);
 }
 function resolveExact(v) {
